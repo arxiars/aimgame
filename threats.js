@@ -1,7 +1,7 @@
 const threats = [
     {name: "Spikeball", phase: 0, threatId: 1},
     {name: "Crusher", phase: 0, threatId: 2},
-    {name: "threat3", phase: 0, threatId: 3},
+    {name: "Laser Beams", phase: 0, threatId: 3},
 ];
 
 let threatsInRound = [];
@@ -99,6 +99,45 @@ function activateThreats() {
             };
             changePos();
         };
+
+        // LASER BEAMS
+        if (num === 3) {
+            console.log("LASER BEAMS");
+
+            let beamWarning = document.createElement("div");
+            beamWarning.id = "laserBeamWarning";
+            beamWarning.style.width = "340px";
+            beamWarning.style.height = "60px";
+
+            let beam = document.createElement("div");
+            beam.className = "hitbox";
+            beam.id = "laserBeam";
+            beam.style.width = "1920px";
+            beam.style.height = "80px";
+            
+            gameFrame.append(beamWarning);
+
+            function changePos() {
+                let xPos = Math.floor(Math.random() * 100);
+                let yPos = Math.floor(Math.random() * 100);
+                // beamWarning.style.left = xPos + "%";
+                beamWarning.style.top = yPos + "%";
+
+                beam.style.visibility = "none";
+
+                setTimeout(() => {
+                    // beam.style.left = xPos + "%";
+                    beam.style.top = yPos + "%";
+                    beam.style.visibility = "visible";
+                    gameFrame.append(beam);
+                }, 2000);
+                
+                if (beam) {
+                  setTimeout(changePos, 3 * 1000);  
+                };
+            };
+            changePos();
+        }
     };
 
     detectHitboxes();
