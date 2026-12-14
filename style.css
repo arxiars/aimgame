@@ -188,6 +188,15 @@ button {
     background-color: rgb(116, 70, 70);
 }
 
+/* LASER BEAMS */
+
+#laserBeamWarning {
+    background-color: rgb(145, 75, 54);
+}
+#laserBeam {
+    background-color: rgb(253, 78, 25);
+}
+
 #bg {
     background-color: rgb(255, 255, 255);
 }
