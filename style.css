@@ -186,15 +186,19 @@ button {
 
 #crusher {
     background-color: rgb(116, 70, 70);
+    position: absolute;
 }
 
 /* LASER BEAMS */
 
 #laserBeamWarning {
-    background-color: rgb(145, 75, 54);
+    background-color: rgba(255, 38, 0, 0.37);
+    position: absolute;
+    transform: translateY(-50%);
 }
 #laserBeam {
-    background-color: rgb(253, 78, 25);
+    background-color: rgb(253, 52, 25);
+    position: absolute;
 }
 
 #bg {
