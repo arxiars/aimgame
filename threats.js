@@ -50,8 +50,8 @@ function activateThreats() {
             function changePos() {
                 let xPos = Math.floor(Math.random() * 100);
                 let yPos = Math.floor(Math.random() * 100);
-                spikeball.style.left = xPos + "%";
-                spikeball.style.top = yPos + "%";
+                spikeball.style.left = `${xPos}%`;
+                spikeball.style.top = `${yPos}%`;
 
                 setTimeout(() => {
                 spikeball.style.width = "160px";
@@ -81,10 +81,9 @@ function activateThreats() {
 
             gameFrame.append(crusher);
 
-            function changePos() {
+            function moveDown() {
                 let xPos = Math.floor(Math.random() * 100);
-                // let yPos = Math.floor(Math.random() * 100);
-                crusher.style.left = xPos + "%";
+                crusher.style.left = `${xPos}%`;
                 crusher.style.top = "-20%";
                 crusher.style.transition = "top 0s";
 
@@ -94,10 +93,10 @@ function activateThreats() {
                 }, 2000);
                 
                 if (crusher) {
-                  setTimeout(changePos, 4 * 1000);  
+                  setTimeout(moveDown, 4 * 1000);  
                 };
             };
-            changePos();
+            moveDown();
         };
 
         // LASER BEAMS
@@ -106,37 +105,50 @@ function activateThreats() {
 
             let beamWarning = document.createElement("div");
             beamWarning.id = "laserBeamWarning";
-            beamWarning.style.width = "340px";
+            beamWarning.style.width = "1920px";
             beamWarning.style.height = "60px";
 
             let beam = document.createElement("div");
             beam.className = "hitbox";
             beam.id = "laserBeam";
             beam.style.width = "1920px";
-            beam.style.height = "80px";
-            
+            beam.style.height = "0px";
+            beam.style.visibility = "hidden";
+
             gameFrame.append(beamWarning);
+            gameFrame.append(beam);
 
-            function changePos() {
-                let xPos = Math.floor(Math.random() * 100);
+            function fireLaser() {
                 let yPos = Math.floor(Math.random() * 100);
-                // beamWarning.style.left = xPos + "%";
-                beamWarning.style.top = yPos + "%";
 
-                beam.style.visibility = "none";
+                if (gameState !== "ingame") {
+                    return;
+                }
+                   
+                beamWarning.style.top = `${yPos}%`;
+                beam.style.top = `${yPos}%`;
+                beam.style.transition = "height 0s";
+
+                beamWarning.style.visibility = "visible";
 
                 setTimeout(() => {
-                    // beam.style.left = xPos + "%";
-                    beam.style.top = yPos + "%";
+                    beam.style.transition = "height .15s";
+                    beam.style.top = beamWarning.style.top;
+                    beam.style.height = "80px";
                     beam.style.visibility = "visible";
-                    gameFrame.append(beam);
+                }, 1000);
+                setTimeout(() => {
+                    beam.style.transition = "height 1s, visibility 1s";
+                    beam.style.height = "0px";
+                    beam.style.visibility = "hidden";
+                    beamWarning.style.visibility = "hidden";
                 }, 2000);
                 
                 if (beam) {
-                  setTimeout(changePos, 3 * 1000);  
+                  setTimeout(fireLaser, 5 * 1000);  
                 };
             };
-            changePos();
+            fireLaser();
         }
     };
 
