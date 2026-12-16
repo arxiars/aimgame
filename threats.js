@@ -48,6 +48,11 @@ function activateThreats() {
             gameFrame.append(spikeball);
 
             function changePos() {
+
+                if (gameState !== "ingame") {
+                    return;
+                }
+
                 let xPos = Math.floor(Math.random() * 100);
                 let yPos = Math.floor(Math.random() * 100);
                 spikeball.style.left = `${xPos}%`;
@@ -78,25 +83,32 @@ function activateThreats() {
             crusher.id = "crusher";
             crusher.style.width = "120px";
             crusher.style.height = "360px";
+            crusher.style.visibility = "hidden";
 
             gameFrame.append(crusher);
 
             function moveDown() {
+
+                if (gameState !== "ingame") {
+                    return;
+                }
+
                 let xPos = Math.floor(Math.random() * 100);
                 crusher.style.left = `${xPos}%`;
-                crusher.style.top = "-20%";
+                crusher.style.top = "-30%";
                 crusher.style.transition = "top 0s";
+                crusher.style.visibility = "visible";
 
                 setTimeout(() => {
-                    crusher.style.top = "120%"
-                    crusher.style.transition = "top 1s";
-                }, 2000);
+                    crusher.style.top = "130%"
+                    crusher.style.transition = "top .75s ease-in";
+                }, 2000 + (Math.random() * 2000));
                 
                 if (crusher) {
-                  setTimeout(moveDown, 4 * 1000);  
+                  setTimeout(moveDown, (4 * 1000) + (Math.random() * 2000));  
                 };
             };
-            moveDown();
+            setTimeout(moveDown, (Math.random() * 2000));
         };
 
         // LASER BEAMS
@@ -105,18 +117,13 @@ function activateThreats() {
 
             let beamWarning = document.createElement("div");
             beamWarning.id = "laserBeamWarning";
-            beamWarning.style.width = "1920px";
-            beamWarning.style.height = "60px";
 
             let beam = document.createElement("div");
             beam.className = "hitbox";
             beam.id = "laserBeam";
-            beam.style.width = "1920px";
-            beam.style.height = "0px";
-            beam.style.visibility = "hidden";
 
             gameFrame.append(beamWarning);
-            gameFrame.append(beam);
+            beamWarning.append(beam);
 
             function fireLaser() {
                 let yPos = Math.floor(Math.random() * 100);
@@ -124,31 +131,31 @@ function activateThreats() {
                 if (gameState !== "ingame") {
                     return;
                 }
-                   
-                beamWarning.style.top = `${yPos}%`;
-                beam.style.top = `${yPos}%`;
-                beam.style.transition = "height 0s";
 
+                beamWarning.style.top = `${yPos}%`;
                 beamWarning.style.visibility = "visible";
+                beam.style.transition = "height 0s";
+                
+                let randomAngle = Math.random() * 3600
+                beamWarning.style.rotate = `${randomAngle}deg`;
 
                 setTimeout(() => {
                     beam.style.transition = "height .15s";
-                    beam.style.top = beamWarning.style.top;
                     beam.style.height = "80px";
                     beam.style.visibility = "visible";
                 }, 1000);
                 setTimeout(() => {
-                    beam.style.transition = "height 1s, visibility 1s";
+                    beam.style.transition = "height .5s, visibility .5s";
                     beam.style.height = "0px";
                     beam.style.visibility = "hidden";
                     beamWarning.style.visibility = "hidden";
-                }, 2000);
+                }, 1500);
                 
                 if (beam) {
-                  setTimeout(fireLaser, 5 * 1000);  
+                  setTimeout(fireLaser, (5 * 1000) + (Math.random() * 3000));
                 };
             };
-            fireLaser();
+            setTimeout(fireLaser, (Math.random() * 3000));
         }
     };
 
