@@ -7,9 +7,11 @@ const levelText = document.getElementById("levelText");
 const livesText = document.getElementById("livesText");
 
 let level = 1;
-let lives = 3;
+// let lives = 3;
+let lives = 9999999;
 let targetsHit = 0;
-let baseRequirement = 5;
+// let baseRequirement = 5;
+let baseRequirement = 1;
 let requiredHits = level * baseRequirement;
 let mouseHitCooldown = false;
 
@@ -102,7 +104,8 @@ function updScore() {
     targetsHit++;
     document.getElementById("scoreText").textContent = targetsHit + " / " + requiredHits;
 
-    if (targetsHit >= requiredHits) {
+    // if (targetsHit >= requiredHits) {
+    if (targetsHit >= 1) {
         console.log("REQUIRED HITS CLEARED!");
         gameState = "intermission";
         document.getElementById("clearText").style.visibility = "visible";
