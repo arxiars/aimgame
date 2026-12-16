@@ -191,14 +191,21 @@ button {
 
 /* LASER BEAMS */
 
-#laserBeamWarning {
-    background-color: rgba(255, 38, 0, 0.37);
+#laserBeamWarning, #laserBeam {
     position: absolute;
     transform: translateY(-50%);
+    width: 150%;
+    left: -25%;
+    visibility: hidden;
+}
+
+#laserBeamWarning {
+    background-color: rgba(255, 38, 0, 0.37);
+    height: 60px;
 }
 #laserBeam {
     background-color: rgb(253, 52, 25);
-    position: absolute;
+    height: 0px;
 }
 
 #bg {
