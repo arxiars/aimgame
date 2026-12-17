@@ -5,26 +5,35 @@ const titleText = document.getElementById("titleText");
 const startText = document.getElementById("startText");
 const levelText = document.getElementById("levelText");
 const livesText = document.getElementById("livesText");
+const pointsText = document.getElementById("pointsText");
+
+let debugMode = false;
 
 let level = 1;
-// let lives = 3;
-let lives = 9999999;
+let lives = 3;
 let targetsHit = 0;
-// let baseRequirement = 5;
-let baseRequirement = 1;
+let baseRequirement = 5;
+let points = 0
 let requiredHits = level * baseRequirement;
-let mouseHitCooldown = false;
 
+let mouseHitCooldown = false;
 let gameState = "titleScreen";
+
+if (debugMode) {
+    lives = 99999
+    console.log("DEBUG MODE ON");
+}
 
 document.addEventListener("click", (event) => {
     let element = event.target;
+
     if (gameState == "ingame") {
         if (element.id == "gameFrame") {
             console.log("MISS");
             updLives();
         } else if (element.id == "btn") {
             console.log("HIT");
+            updPoints(checkAccuracy(element, event.clientX, event.clientY));
             element.remove();
             updScore();
             createTarget();
@@ -33,6 +42,65 @@ document.addEventListener("click", (event) => {
         startRound();
     };
 });
+
+// checking hit accuracy function
+function checkAccuracy(target, xPos, yPos) {
+    let rect = target.getBoundingClientRect();
+    let radius = rect.width / 2;
+    let centerX = rect.left + radius;
+    let centerY = rect.top + radius;
+    let distance = Math.hypot(xPos - centerX, yPos - centerY);
+
+    let maxPoints = 5;
+    let accuracy = Math.max(0, (1 - distance / radius) * 100);
+    let pointsEarned = Math.max(0, (1 - distance / radius) * maxPoints);
+
+    console.log(accuracy.toFixed(2) + "% ACCURACY = " + pointsEarned.toFixed(2) + " POINTS");
+
+    function displayAccuractyText() {
+        // accuracy text
+        let accuracyText = document.createElement("h2");
+        accuracyText.id = "accuracyText";
+        accuracyText.style.left = `${xPos}px`;
+        accuracyText.style.top = `${yPos}px`;
+        gameFrame.append(accuracyText);
+
+        let rankStr;
+        let rankColor;
+        if (accuracy < 25) {
+            rankStr = "bad..";
+            rankColor = "rgb(153, 44, 44)";
+        } else if (accuracy < 50) {
+            rankStr = "okay";
+            rankColor = "rgb(175, 116, 40)";
+        } else if (accuracy < 75) {
+            rankStr = "good!";
+            rankColor = "rgb(70, 170, 83)";
+        } else if (accuracy <= 100) {
+            rankStr = "swag!!";
+            rankColor = "rgb(50, 207, 207)";
+        }
+        accuracyText.textContent = `${rankStr} +${pointsEarned.toFixed(2)}`
+        accuracyText.style.color = rankColor;
+
+        setTimeout(() => {
+            accuracyText.style.transition = "font-size .5s ease-in";
+            accuracyText.style.fontSize = "0px";
+        }, 500);
+        setTimeout(() => {
+            accuracyText.remove();
+        }, 1000);
+    }
+    displayAccuractyText()
+
+    return pointsEarned;
+}
+
+// update points
+function updPoints(amount) {
+    points += amount;
+    pointsText.textContent = "POINTS: " + points.toFixed(2);
+}
 
 // cosmetic function
 function flash(element, flashColor, ogColor) { 
@@ -104,8 +172,7 @@ function updScore() {
     targetsHit++;
     document.getElementById("scoreText").textContent = targetsHit + " / " + requiredHits;
 
-    // if (targetsHit >= requiredHits) {
-    if (targetsHit >= 1) {
+    if ((targetsHit >= requiredHits) || debugMode === true) {
         console.log("REQUIRED HITS CLEARED!");
         gameState = "intermission";
         document.getElementById("clearText").style.visibility = "visible";
@@ -169,7 +236,11 @@ function startRound() {
     gameFrame.style.visibility = "visible";
     shopFrame.style.visibility = "hidden";
     levelText.textContent = "LEVEL " + level;
+    if (debugMode === true) {
+        levelText.textContent += " | DEBUG MODE"
+    }
     livesText.textContent = "LIVES: " + lives;
+    pointsText.textContent = "POINTS: " + points.toFixed(2);
     scoreText.textContent = "0 / " + requiredHits;
     gameState = "ingame";
     clearTargets();
