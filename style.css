@@ -54,7 +54,7 @@ button {
     top: 9.5%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 50;
+    font-size: 50px;
 }
 
 #levelText {
@@ -62,7 +62,7 @@ button {
     top: 9%;
     left: 10%;
     transform: translate(-50%, -50%);
-    font-size: 25;
+    font-size: 25px;
 }
 
 #livesText {
@@ -70,11 +70,27 @@ button {
     top: 9%;
     left: 90%;
     transform: translate(-50%, -50%);
-    font-size: 25;
+    font-size: 25px;
 }
 
-#scoreText, #livesText, #levelText {
-    margin-top: -40;
+#pointsText {
+    position: absolute;
+    top: 12.5%;
+    left: 90%;
+    transform: translate(-50%, -50%);
+    font-size: 25px;
+}
+
+#accuracyText {
+    position: fixed;
+    pointer-events: none;
+    font-size: 25px;
+    text-align: center;
+    margin: -120px;
+}
+
+#scoreText, #livesText, #levelText, #pointsText {
+    margin-top: -40px;
     color: black;
 }
 
