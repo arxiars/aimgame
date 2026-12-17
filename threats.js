@@ -50,6 +50,7 @@ function activateThreats() {
             function changePos() {
 
                 if (gameState !== "ingame") {
+                    spikeball.remove()
                     return;
                 }
 
@@ -90,6 +91,7 @@ function activateThreats() {
             function moveDown() {
 
                 if (gameState !== "ingame") {
+                    crusher.remove()
                     return;
                 }
 
@@ -129,6 +131,8 @@ function activateThreats() {
                 let yPos = Math.floor(Math.random() * 100);
 
                 if (gameState !== "ingame") {
+                    beamWarning.remove()
+                    beam.remove()
                     return;
                 }
 
@@ -141,7 +145,7 @@ function activateThreats() {
 
                 setTimeout(() => {
                     beam.style.transition = "height .15s";
-                    beam.style.height = "80px";
+                    beam.style.height = "60px";
                     beam.style.visibility = "visible";
                 }, 1000);
                 setTimeout(() => {
