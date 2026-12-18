@@ -7,20 +7,51 @@ const threats = [
 let threatsInRound = [];
 
 function detectHitboxes() {
+    function onHit(element) {
+        console.log("HIT BY THREAT");
+        updLives();
+    }
+
+    // detect if the player is hit while not moving or moving slow
     const hitboxes = document.querySelectorAll(".hitbox");
     hitboxes.forEach(element => {
-        element.onmouseenter = function() {
-            console.log("HIT");
-            updLives();
-        };
+        element.onmouseenter = () => onHit(element);
     });
-};
+
+    // detect if the player is hit while moving really fast
+    let lastX
+    let lastY
+    document.addEventListener("mousemove", (e) => {
+        if (lastX && lastY) {
+            let distance = Math.hypot(e.clientX - lastX, e.clientY - lastY);
+            if (distance < 5) {
+                return;
+            }
+            let steps = Math.ceil(distance / 10);
+
+            for (let i = 0; i < steps; i++) {
+                let t = i / steps;
+                let x = lastX + (e.clientX - lastX) * t;
+                let y = lastY + (e.clientY - lastY) * t;
+
+                let hitboxes = document.elementsFromPoint(x, y).find(el => el.classList.contains("hitbox"));
+                
+                if (hitboxes) {
+                   onHit(hitboxes);
+                   break;
+                }
+            }
+        }
+        lastX = e.clientX;
+        lastY = e.clientY;
+    });
+}
 
 function activateThreats() {
     for (let i = 0; i < threatsInRound.length; i++) {
         if (gameState !== "ingame") {
             return;
-        };
+        }
         let num = threatsInRound[i].threatId;
 
         // SPIKEBALL
@@ -70,10 +101,10 @@ function activateThreats() {
                 
                 if (spikeball) {
                   setTimeout(changePos, 8 * 1000);  
-                };
-            };
+                }
+            }
             changePos();
-        };
+        }
 
         // CRUSHER
         if (num === 2) {
@@ -91,7 +122,7 @@ function activateThreats() {
             function moveDown() {
 
                 if (gameState !== "ingame") {
-                    crusher.remove()
+                    crusher.remove();
                     return;
                 }
 
@@ -108,10 +139,10 @@ function activateThreats() {
                 
                 if (crusher) {
                   setTimeout(moveDown, (4 * 1000) + (Math.random() * 2000));  
-                };
-            };
+                }
+            }
             setTimeout(moveDown, (Math.random() * 2000));
-        };
+        }
 
         // LASER BEAMS
         if (num === 3) {
@@ -131,8 +162,8 @@ function activateThreats() {
                 let yPos = Math.floor(Math.random() * 100);
 
                 if (gameState !== "ingame") {
-                    beamWarning.remove()
-                    beam.remove()
+                    beamWarning.remove();
+                    beam.remove();
                     return;
                 }
 
@@ -140,7 +171,7 @@ function activateThreats() {
                 beamWarning.style.visibility = "visible";
                 beam.style.transition = "height 0s";
                 
-                let randomAngle = Math.random() * 3600
+                let randomAngle = Math.random() * 3600;
                 beamWarning.style.rotate = `${randomAngle}deg`;
 
                 setTimeout(() => {
@@ -157,14 +188,14 @@ function activateThreats() {
                 
                 if (beam) {
                   setTimeout(fireLaser, (5 * 1000) + (Math.random() * 3000));
-                };
-            };
+                }
+            }
             setTimeout(fireLaser, (Math.random() * 3000));
         }
-    };
+    }
 
     detectHitboxes();
-};
+}
 
 function onSelect(threat) {
     threatsInRound.push(threat);
@@ -175,7 +206,5 @@ function onSelect(threat) {
     targetsHit = 0;
     requiredHits = level * baseRequirement;
     gameFrame.innerHTML = "";
-    startRound(true);
-
-    activateThreats();
-};
+    startRound();
+}
