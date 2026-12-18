@@ -4,7 +4,9 @@ h1, h2 {
     font-size: 50;
     color: black;
     margin-top: 20;
-    z-index:auto;
+
+    user-select: none;
+    z-index: 999;
 }
 
 button {
@@ -85,8 +87,25 @@ button {
     position: fixed;
     pointer-events: none;
     font-size: 25px;
-    text-align: center;
     margin: -120px;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+#readyText {
+    position: absolute;
+    font-size: 20px;
+    visibility: hidden;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+}
+
+#clearText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    visibility: hidden;
 }
 
 #scoreText, #livesText, #levelText, #pointsText {
@@ -140,14 +159,6 @@ button {
 
 #choice3 {
     left: 80%;
-}
-
-#clearText {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    visibility: hidden;
 }
 
 /* div {
