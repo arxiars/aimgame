@@ -254,6 +254,7 @@ function updLives() {
         lives--;
         livesText.textContent = "Lives: " + lives;
         livesGracePeriod();
+        clearCombo();
         flash(document.body, "rgba(255, 194, 194, 0.42)", "rgb(255, 255, 255)");
         if (lives <= 0) {
             endGame();
