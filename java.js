@@ -7,11 +7,12 @@ const readyText = document.getElementById("readyText")
 const levelText = document.getElementById("levelText");
 const livesText = document.getElementById("livesText");
 const pointsText = document.getElementById("pointsText");
+const comboText = document.getElementById("comboText");
 
-let debugMode = false;
+const debugMode = false;
 
 let level = 1;
-let lives = 399999;
+let lives = 5;
 let targetsHit = 0;
 let baseRequirement = 5;
 
@@ -22,59 +23,26 @@ let requiredHits = level * baseRequirement;
 let mouseHitCooldown = false;
 let gameState = "titleScreen";
 
-if (debugMode) {
-    lives = 99999;
-    console.log("DEBUG MODE ON");
-}
-
 let lastHitTimestamp = 0;
 let comboAvailable = false;
 let preCombo = 0;
 let combo = 0;
 let comboThreshold;
+let comboPointsMultiplier = 1;
 
-function checkCombo() {
-    if (gameState == "ingame") {
-        let currentTime = Date.now();
-        let lastHitTime = (currentTime - lastHitTimestamp) / 1000;
-        console.log("HIT TIME: " + lastHitTime);
+let hitRank;
 
-        if (lastHitTimestamp == 0 || lastHitTime < 1) {
-            preCombo++;
-            console.log("PRE COMBO: " + preCombo);
-
-            if (preCombo >= 5) {
-                comboAvailable = true;
-                combo++;
-                console.log("COMBO! x" + combo);
-            }
-        } else {
-            preCombo = 1;
-            combo = 0;
-            comboAvailable = false;
-        }
-
-        lastHitTimestamp = currentTime;
-
-        if (comboThreshold) {
-            clearTimeout(comboThreshold);
-        }
-        comboThreshold = setTimeout(() => {
-            combo = 0;
-            preCombo = 0;
-            lastHitTimestamp = 0;
-            comboAvailable = false;
-            console.log("COMBO LOST!");
-        }, 1000);
-    }
+if (debugMode) {
+    lives = 99999;
+    console.log("DEBUG MODE ON");
 }
 
 document.addEventListener("click", (event) => {
-    let element = event.target;
+    const element = event.target;
 
     function hitTarget() {
         console.log("HIT");
-        updPoints(checkAccuracy(element, event.clientX, event.clientY));
+        checkAccuracy(element, event.clientX, event.clientY);
         checkCombo();
         element.remove();
         updScore();
@@ -84,6 +52,7 @@ document.addEventListener("click", (event) => {
     if (gameState == "ingame") {
         if (element.id == "gameFrame") {
             console.log("MISS");
+            clearCombo();
             updLives();
         } else if (element.id == "btn") {
             hitTarget();
@@ -100,58 +69,152 @@ document.addEventListener("click", (event) => {
     }
 })
 
-// checking hit accuracy function
-function checkAccuracy(target, xPos, yPos) {
-    let rect = target.getBoundingClientRect();
-    let radius = rect.width / 2;
-    let centerX = rect.left + radius;
-    let centerY = rect.top + radius;
-    let distance = Math.hypot(xPos - centerX, yPos - centerY);
+// clear combo
+function clearCombo() {
+    preCombo = 1;
+    combo = 0;
+    comboPointsMultiplier = 1;
+    comboAvailable = false;
 
-    let maxPoints = 5;
-    let accuracy = Math.max(0, (1 - distance / radius) * 100);
-    let pointsEarned = Math.max(0, (1 - distance / radius) * maxPoints);
+    comboText.style.transition = "transform .5s ease-in, opacity .5s ease-in";
+    comboText.style.transform = "translate(-50%, -50%) rotate(0deg) scale(0)";
+    comboText.style.opacity = "0";
+    comboText.style.color = "rgb(255, 0, 0)";
 
-    console.log(accuracy.toFixed(2) + "% ACCURACY = " + pointsEarned.toFixed(2) + " POINTS");
+    console.log("COMBO LOST!");
+}
 
-    function displayAccuractyText() {
-        // accuracy text
-        let accuracyText = document.createElement("h2");
-        accuracyText.id = "accuracyText";
-        accuracyText.style.left = `${xPos}px`;
-        accuracyText.style.top = `${yPos}px`;
-        gameFrame.append(accuracyText);
+// checking hit combo
+function checkCombo() {
+    if (gameState == "ingame") {
+        const currentTime = Date.now();
+        const lastHitTime = (currentTime - lastHitTimestamp) / 1000;
+        console.log("HIT TIME: " + lastHitTime);
 
-        let rankStr;
-        let rankColor;
-        if (accuracy < 25) {
-            rankStr = "bad..";
-            rankColor = "rgb(153, 44, 44)";
-        } else if (accuracy < 50) {
-            rankStr = "okay";
-            rankColor = "rgb(175, 116, 40)";
-        } else if (accuracy < 75) {
-            rankStr = "good!";
-            rankColor = "rgb(70, 170, 83)";
-        } else if (accuracy <= 100) {
-            rankStr = "swag!!";
-            rankColor = "rgb(50, 207, 207)";
+        if ((lastHitTimestamp == 0 || lastHitTime < 1) && hitRank <= 2) {
+            if (preCombo <= 5) {
+                preCombo++;
+                console.log("PRE COMBO: " + preCombo); 
+            } else {
+                comboAvailable = true;
+                combo++;
+
+                comboText.style.visibility = "visible";
+                comboText.textContent = "x" + combo + " COMBO";
+
+                comboText.style.opacity = ".5";
+                comboText.style.transition = "none";
+                comboText.style.color = "rgb(0, 0, 0)";
+
+                const randomAngle = Math.random() * 20 - 10;
+                comboText.style.transform = `translate(-50%, -50%) rotate(${randomAngle}deg) scale(1.2)`;
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        comboText.style.transition = "transform 1s ease-out, rotate 1s ease-out";
+                        comboText.style.transform = "translate(-50%, -50%) rotate(0deg) scale(1)";
+                    });
+                });
+                console.log("COMBO! x" + combo);
+            }
+        } else clearCombo();
+
+        lastHitTimestamp = currentTime;
+
+        if (comboThreshold) {
+            clearTimeout(comboThreshold);
         }
-        accuracyText.textContent = `${rankStr} +${pointsEarned.toFixed(2)}`;
-        accuracyText.style.color = rankColor;
-
-        setTimeout(() => {
-            accuracyText.style.transition = "transform .5s ease-in, opacity .5s ease-in";
-            accuracyText.style.transform = "translate(-50%, -50%) scale(0)";
-            accuracyText.style.opacity = "0";
-        }, 500);
-        setTimeout(() => {
-            accuracyText.remove();
+        comboThreshold = setTimeout(() => {
+            clearCombo();
+            lastHitTimestamp = 0;
         }, 1000);
     }
-    displayAccuractyText();
+}
 
-    return pointsEarned;
+function displayAccuracyText(xPos, yPos, accuracy, pointsEarned) {
+    // accuracy text
+    const accuracyText = document.createElement("h2");
+    accuracyText.id = "accuracyText";
+    accuracyText.style.left = `${xPos}px`;
+    accuracyText.style.top = `${yPos}px`;
+    gameFrame.append(accuracyText);
+    
+    let rankStr;
+    let rankColor;
+    if (accuracy < 30) {
+        rankStr = "bad..";
+        rankColor = "rgb(153, 44, 44)";
+    } else if (accuracy < 60) {
+        rankStr = "okay";
+        rankColor = "rgb(175, 116, 40)";
+    } else if (accuracy < 85) {
+        rankStr = "good!";
+        rankColor = "rgb(70, 170, 83)";
+    } else if (accuracy <= 100) {
+        rankStr = "swag!!";
+        rankColor = "rgb(50, 207, 207)";
+    }
+
+    const multiplierStr = comboPointsMultiplier > 1 ? `(x${comboPointsMultiplier.toFixed(2)} multiplier)` : "";
+    accuracyText.textContent = `${rankStr} +${pointsEarned.toFixed(2)} ${multiplierStr}`;
+
+    accuracyText.style.color = "rgb(255, 255, 255)";
+    accuracyText.style.opacity = "1";
+    accuracyText.style.transform = "translate(-50%, -50%) scale(1.2)";
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            accuracyText.style.transition = "transform .75s ease-out, color .25s ease-out";
+            accuracyText.style.transform = "translate(-50%, -50%) scale(1)";
+            accuracyText.style.color = rankColor;
+        });
+    });
+    
+    setTimeout(() => {
+        accuracyText.style.transition = "transform .5s ease-in, opacity .5s ease-in";
+        accuracyText.style.transform = "translate(-50%, -50%) scale(0)";
+        accuracyText.style.opacity = "0";
+    }, 750);
+    setTimeout(() => {
+        accuracyText.remove();
+    }, 1250);
+}
+
+// checking hit accuracy function
+function checkAccuracy(target, xPos, yPos) {
+    const rect = target.getBoundingClientRect();
+    const radius = rect.width / 2;
+    const centerX = rect.left + radius;
+    const centerY = rect.top + radius;
+    const distance = Math.hypot(xPos - centerX, yPos - centerY);
+
+    const accuracy = Math.max(0, (1 - distance / radius) * 100);
+
+    if (accuracy < 30) {
+        hitRank = 4;
+    } else if (accuracy < 60) {
+        hitRank = 3;
+    } else if (accuracy < 85) {
+        hitRank = 2;
+    } else if (accuracy <= 100) {
+        hitRank = 1;
+    }
+
+    if (preCombo > 5) {
+        if (hitRank == 2) {
+            comboPointsMultiplier += .05;
+        } else if (hitRank == 1) {
+            comboPointsMultiplier += .1;
+        }
+    }
+    
+    console.log("COMBO POINTS MULTIPLIER: " + comboPointsMultiplier);
+
+    const maxPoints = 5;
+    const pointsEarned = Math.max(0, (1 - distance / radius) * maxPoints) * comboPointsMultiplier;
+
+    updPoints(pointsEarned);
+    
+    displayAccuracyText(xPos, yPos, accuracy, pointsEarned);
 }
 
 // update points
@@ -163,11 +226,13 @@ function updPoints(amount) {
 // cosmetic function
 function flash(element, flashColor, ogColor) { 
     element.style.backgroundColor = flashColor;
-    element.style.transition = "background-color 0s";
-    setTimeout(function() {
-        element.style.transition = "background-color .5s";
-        element.style.backgroundColor = ogColor;
-    }, 5);
+    element.style.transition = "none";
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            element.style.transition = "background-color .5s ease-out";
+            element.style.backgroundColor = ogColor;
+        });
+    });
 }
 
 function endGame() {
@@ -176,7 +241,8 @@ function endGame() {
     console.log("GG");
 }
 
-function livesGracePeriod() { // a small grace period after losing a life
+// a small grace period after losing a life
+function livesGracePeriod() {
     mouseHitCooldown = true;
     setTimeout(() => {
         mouseHitCooldown = false;
@@ -233,6 +299,7 @@ function updScore() {
     if ((targetsHit >= requiredHits) || debugMode === true) {
         console.log("REQUIRED HITS CLEARED!");
         gameState = "intermission";
+
         document.getElementById("clearText").style.visibility = "visible";
         setTimeout(intermission, 1000);
     }
@@ -240,10 +307,11 @@ function updScore() {
 
 function updPos(target) {
     if (gameState == "ingame") {
-        let xPos = Math.floor(Math.random() * 100);
-        let yPos = Math.floor(Math.random() * 100);
+        const xPos = Math.floor(Math.random() * 100);
+        const yPos = Math.floor(Math.random() * 100);
         target.style.left = xPos + "%";
         target.style.top = yPos + "%";
+
         console.log("POSITION:", target.style.left, target.style.top);
     }
 }
@@ -253,7 +321,7 @@ function createTarget() {
         return;
     }
 
-    let target = document.createElement("button");
+    const target = document.createElement("button");
     target.id = "btn";
     target.style.zIndex = 9999;
     gameFrame.append(target);
@@ -282,14 +350,17 @@ function startRound() {
     startText.style.visibility = "hidden";
     gameFrame.style.visibility = "visible";
     shopFrame.style.visibility = "hidden";
+
     levelText.textContent = "LEVEL " + level;
     if (debugMode === true) {
-        levelText.textContent += " | DEBUG MODE"
+        levelText.textContent += " | DEBUG MODE";
     }
     livesText.textContent = "LIVES: " + lives;
     pointsText.textContent = "POINTS: " + points.toFixed(2);
+
     scoreText.textContent = "0 / " + requiredHits;
     gameState = "ready";
+
     clearTargets();
     createTarget();
 }
