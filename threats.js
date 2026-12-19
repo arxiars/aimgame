@@ -134,7 +134,7 @@ function activateThreats() {
 
                 setTimeout(() => {
                     crusher.style.top = "130%"
-                    crusher.style.transition = "top .75s ease-in";
+                    crusher.style.transition = "top 1s ease-in";
                 }, 2000 + (Math.random() * 2000));
                 
                 if (crusher) {
@@ -175,16 +175,16 @@ function activateThreats() {
                 beamWarning.style.rotate = `${randomAngle}deg`;
 
                 setTimeout(() => {
-                    beam.style.transition = "height .15s";
+                    beam.style.transition = "height .1s";
                     beam.style.height = "60px";
                     beam.style.visibility = "visible";
                 }, 1000);
                 setTimeout(() => {
-                    beam.style.transition = "height .5s, visibility .5s";
+                    beam.style.transition = "height .4s, visibility .4s";
                     beam.style.height = "0px";
                     beam.style.visibility = "hidden";
                     beamWarning.style.visibility = "hidden";
-                }, 1500);
+                }, 1100);
                 
                 if (beam) {
                   setTimeout(fireLaser, (5 * 1000) + (Math.random() * 3000));
