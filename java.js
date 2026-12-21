@@ -267,27 +267,6 @@ function displaySelections() {
 
     let selectedThreats = [];
 
-    // function getThreats() {
-    //   const selected = [];
-
-    //   while (selected.length < 3) {
-    //     const canBeSelected = threats.filter(
-    //       (threat) =>
-    //         !selected.includes(threat) &&
-    //         (threat.stackable !== false || threatsInRound.includes(threat)),
-    //     );
-
-    //     const choice =
-    //       canBeSelected[Math.floor(Math.random() * canBeSelected.length)];
-    //     selected.push(choice);
-    //     threatsInRound.push(choice);
-    //   }
-
-    //   return selected;
-    // }
-
-    // selectedThreats = getThreats();
-
     function getRandom() {
         let randomThreat = threats[Math.floor(Math.random() * threats.length)];
         if (
