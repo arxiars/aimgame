@@ -1,0 +1,394 @@
+// elements
+const gameFrame = document.getElementById("gameFrame");
+const shopFrame = document.getElementById("shopFrame");
+const titleText = document.getElementById("titleText");
+const startText = document.getElementById("startText");
+const readyText = document.getElementById("readyText");
+const levelText = document.getElementById("levelText");
+const livesText = document.getElementById("livesText");
+const pointsText = document.getElementById("pointsText");
+const comboText = document.getElementById("comboText");
+
+const debugMode = false;
+
+let level = 1;
+let lives = 5;
+let targetsHit = 0;
+let baseRequirement = 5;
+
+let points = 0;
+
+let requiredHits = level * baseRequirement;
+
+let mouseHitCooldown = false;
+let gameState = "titleScreen";
+
+let lastHitTimestamp = 0;
+let comboAvailable = false;
+let preCombo = 0;
+let combo = 0;
+let comboThreshold;
+let comboPointsMultiplier = 1;
+
+let hitRank;
+
+if (debugMode) {
+  lives = 99999;
+  console.log("DEBUG MODE ON");
+}
+
+document.addEventListener("click", (event) => {
+  const element = event.target;
+
+  function hitTarget() {
+    console.log("HIT");
+    checkAccuracy(element, event.clientX, event.clientY);
+    checkCombo();
+    element.remove();
+    updScore();
+    createTarget();
+  }
+
+  if (gameState == "ingame") {
+    if (element.id == "gameFrame") {
+      console.log("MISS");
+      clearCombo();
+      updLives();
+    } else if (element.id == "btn") {
+      hitTarget();
+    }
+  } else if (gameState == "ready") {
+    if (element.id == "btn") {
+      gameState = "ingame";
+      hitTarget();
+      activateThreats();
+      readyText.style.visibility = "hidden";
+    }
+  } else if (gameState == "titleScreen") {
+    startRound();
+  }
+});
+
+// clear combo
+function clearCombo() {
+  preCombo = 0;
+  combo = 0;
+  comboPointsMultiplier = 1;
+  comboAvailable = false;
+
+  comboText.style.transition = "transform .5s ease-in, opacity .5s ease-in";
+  comboText.style.transform = "translate(-50%, -50%) rotate(0deg) scale(0)";
+  comboText.style.opacity = "0";
+  comboText.style.color = "rgb(255, 0, 0)";
+
+  console.log("COMBO LOST!");
+}
+
+// checking hit combo
+function checkCombo() {
+  if (gameState == "ingame") {
+    const currentTime = Date.now();
+    const lastHitTime = (currentTime - lastHitTimestamp) / 1000;
+    console.log("HIT TIME: " + lastHitTime);
+
+    if ((lastHitTimestamp == 0 || lastHitTime < 1) && hitRank <= 2) {
+      if (preCombo < 5) {
+        preCombo++;
+        console.log("PRE COMBO: " + preCombo);
+      } else {
+        comboAvailable = true;
+        combo++;
+
+        comboText.style.visibility = "visible";
+        comboText.textContent = "x" + combo + " COMBO";
+
+        comboText.style.opacity = ".5";
+        comboText.style.transition = "none";
+        comboText.style.color = "rgb(0, 0, 0)";
+
+        const randomAngle = Math.random() * 20 - 10;
+        comboText.style.transform = `translate(-50%, -50%) rotate(${randomAngle}deg) scale(1.2)`;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            comboText.style.transition =
+              "transform 1s ease-out, rotate 1s ease-out";
+            comboText.style.transform =
+              "translate(-50%, -50%) rotate(0deg) scale(1)";
+          });
+        });
+        console.log("COMBO! x" + combo);
+      }
+    } else if (combo !== 0) clearCombo();
+
+    lastHitTimestamp = currentTime;
+
+    if (comboThreshold) {
+      clearTimeout(comboThreshold);
+    }
+    comboThreshold = setTimeout(() => {
+      clearCombo();
+      lastHitTimestamp = 0;
+    }, 1000);
+  }
+}
+
+function displayAccuracyText(xPos, yPos, accuracy, pointsEarned) {
+  // accuracy text
+  const accuracyText = document.createElement("h2");
+  accuracyText.id = "accuracyText";
+  accuracyText.style.left = `${xPos}px`;
+  accuracyText.style.top = `${yPos}px`;
+  gameFrame.append(accuracyText);
+
+  let rankStr;
+  let rankColor;
+  if (accuracy < 30) {
+    rankStr = "bad..";
+    rankColor = "rgb(153, 44, 44)";
+  } else if (accuracy < 60) {
+    rankStr = "okay";
+    rankColor = "rgb(175, 116, 40)";
+  } else if (accuracy < 85) {
+    rankStr = "good!";
+    rankColor = "rgb(70, 170, 83)";
+  } else if (accuracy <= 100) {
+    rankStr = "swag!!";
+    rankColor = "rgb(50, 207, 207)";
+  }
+
+  const multiplierStr =
+    comboPointsMultiplier > 1
+      ? `(x${comboPointsMultiplier.toFixed(2)} multiplier)`
+      : "";
+  accuracyText.textContent = `${rankStr} +${pointsEarned.toFixed(2)} ${multiplierStr}`;
+
+  accuracyText.style.color = "rgb(255, 255, 255)";
+  accuracyText.style.opacity = "1";
+  accuracyText.style.transform = "translate(-50%, -50%) scale(1.2)";
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      accuracyText.style.transition =
+        "transform .75s ease-out, color .25s ease-out";
+      accuracyText.style.transform = "translate(-50%, -50%) scale(1)";
+      accuracyText.style.color = rankColor;
+    });
+  });
+
+  setTimeout(() => {
+    accuracyText.style.transition =
+      "transform .5s ease-in, opacity .5s ease-in";
+    accuracyText.style.transform = "translate(-50%, -50%) scale(0)";
+    accuracyText.style.opacity = "0";
+  }, 750);
+  setTimeout(() => {
+    accuracyText.remove();
+  }, 1250);
+}
+
+// checking hit accuracy function
+function checkAccuracy(target, xPos, yPos) {
+  const rect = target.getBoundingClientRect();
+  const radius = rect.width / 2;
+  const centerX = rect.left + radius;
+  const centerY = rect.top + radius;
+  const distance = Math.hypot(xPos - centerX, yPos - centerY);
+
+  const accuracy = Math.max(0, (1 - distance / radius) * 100);
+
+  if (accuracy < 30) {
+    hitRank = 4;
+  } else if (accuracy < 60) {
+    hitRank = 3;
+  } else if (accuracy < 85) {
+    hitRank = 2;
+  } else if (accuracy <= 100) {
+    hitRank = 1;
+  }
+
+  if (preCombo > 5) {
+    if (hitRank == 2) {
+      comboPointsMultiplier += 0.05;
+    } else if (hitRank == 1) {
+      comboPointsMultiplier += 0.1;
+    }
+  }
+
+  console.log("COMBO POINTS MULTIPLIER: " + comboPointsMultiplier);
+
+  const maxPoints = 5;
+  const pointsEarned =
+    Math.max(0, (1 - distance / radius) * maxPoints) * comboPointsMultiplier;
+
+  updPoints(pointsEarned);
+
+  displayAccuracyText(xPos, yPos, accuracy, pointsEarned);
+}
+
+// update points
+function updPoints(amount) {
+  points += amount;
+  pointsText.textContent = "POINTS: " + points.toFixed(2);
+}
+
+// cosmetic function
+function flash(element, flashColor, ogColor) {
+  element.style.backgroundColor = flashColor;
+  element.style.transition = "none";
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      element.style.transition = "background-color .5s ease-out";
+      element.style.backgroundColor = ogColor;
+    });
+  });
+}
+
+function endGame() {
+  gameState = "gameOver";
+  scoreText.textContent = "GAME OVER";
+  console.log("GG");
+}
+
+// a small grace period after losing a life
+function livesGracePeriod() {
+  mouseHitCooldown = true;
+  setTimeout(() => {
+    mouseHitCooldown = false;
+  }, 750);
+}
+
+function updLives() {
+  if (gameState == "ingame" && mouseHitCooldown === false) {
+    lives--;
+    livesText.textContent = "Lives: " + lives;
+    livesGracePeriod();
+    clearCombo();
+    flash(document.body, "rgba(243, 140, 140, 0.25)", "rgb(255, 255, 255)");
+    if (lives <= 0) {
+      endGame();
+    }
+  }
+}
+
+function displaySelections() {
+  shopFrame.style.visibility = "visible";
+
+  let selectedThreats = [];
+  function getRandom() {
+    let randomThreat = threats[Math.floor(Math.random() * threats.length)];
+    if (!selectedThreats.includes(randomThreat)) {
+      selectedThreats.push(randomThreat);
+    }
+  }
+  while (selectedThreats.length < 3) {
+    getRandom();
+  }
+
+  for (let i = 0; i < selectedThreats.length; i++) {
+    const optionBtn = document.getElementById(`choice${i + 1}`);
+    optionBtn.textContent = selectedThreats[i].name;
+    optionBtn.onclick = () => onSelect(selectedThreats[i]); // onSelect is a function in threats.js
+  }
+  console.log(selectedThreats);
+}
+
+function intermission() {
+  scoreText.textContent = "INTERMISSION";
+  targetsHit = 0;
+  gameFrame.style.visibility = "hidden";
+  document.getElementById("clearText").style.visibility = "hidden";
+  displaySelections();
+  console.log("INTERMISSION");
+}
+
+function updScore() {
+  targetsHit++;
+  document.getElementById("scoreText").textContent =
+    targetsHit + " / " + requiredHits;
+
+  if (targetsHit >= requiredHits || (debugMode === true && targetsHit >= 2)) {
+    console.log("REQUIRED HITS CLEARED!");
+    gameState = "intermission";
+
+    document.getElementById("clearText").style.visibility = "visible";
+    setTimeout(intermission, 1000);
+  }
+}
+
+function updPos(target) {
+  if (gameState == "ingame") {
+    const xPos = Math.floor(Math.random() * 100);
+    const yPos = Math.floor(Math.random() * 100);
+    target.style.left = xPos + "%";
+    target.style.top = yPos + "%";
+
+    console.log("POSITION:", target.style.left, target.style.top);
+  }
+}
+
+function createTarget() {
+  if (gameState == "intermission") {
+    return;
+  }
+
+  const target = document.createElement("button");
+  target.id = "btn";
+  target.style.zIndex = 9999;
+  gameFrame.append(target);
+  console.log("TARGET CREATED");
+
+  if (gameState == "ready") {
+    target.style.left = "50%";
+    target.style.top = "50%";
+    readyText.style.visibility = "visible";
+  } else if (gameState == "ingame" && debugMode === false) {
+    updPos(target);
+  }
+
+  flash(target, "rgb(146, 228, 161)", "rgb(255, 255, 255)");
+}
+
+function clearTargets() {
+  const targets = document.querySelectorAll("#btn");
+  targets.forEach((element) => element.remove());
+}
+
+function startRound() {
+  console.log("STARTED");
+  titleText.style.visibility = "hidden";
+  startText.style.visibility = "hidden";
+  gameFrame.style.visibility = "visible";
+  shopFrame.style.visibility = "hidden";
+
+  levelText.textContent = "LEVEL " + level;
+  if (debugMode === true) {
+    levelText.textContent += " | DEBUG MODE";
+  }
+  livesText.textContent = "LIVES: " + lives;
+  pointsText.textContent = "POINTS: " + points.toFixed(2);
+
+  scoreText.textContent = "0 / " + requiredHits;
+  gameState = "ready";
+
+  clearTargets();
+  createTarget();
+}
+
+// function startTimer() {
+//     if (gameActive == false) {
+//         gameActive = true
+//         let duration = time
+//         document.getElementById("timerText").textContent = "Timer: " + duration
+//         let timerThread = setInterval(() => {
+//             document.getElementById("timerText").textContent = "Timer: " + duration
+//             if (duration > 0 && gameActive == true) {
+//                  duration -= 1
+//                 document.getElementById("timerText").textContent = "Timer: " + duration
+//                 console.log(duration)
+//             } else if (duration <= 0 || lives <= 0) {
+//                 endGame()
+//                 clearInterval(timerThread)
+//             }
+//          }, 1000);
+//     }
+// }
