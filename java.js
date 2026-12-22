@@ -224,16 +224,16 @@ function updPoints(amount) {
 }
 
 // cosmetic function
-function flash(element, flashColor, ogColor) {
-    element.style.backgroundColor = flashColor;
-    element.style.transition = "none";
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            element.style.transition = "background-color .5s ease-out";
-            element.style.backgroundColor = ogColor;
-        });
-    });
-}
+// function flash(element, flashColor, ogColor) {
+//     element.style.backgroundColor = flashColor;
+//     element.style.transition = "none";
+//     requestAnimationFrame(() => {
+//         requestAnimationFrame(() => {
+//             element.style.transition = "background-color .5s ease-out";
+//             element.style.backgroundColor = ogColor;
+//         });
+//     });
+// }
 
 function endGame() {
     gameState = "gameOver";
@@ -255,7 +255,16 @@ function updLives() {
         livesText.textContent = "Lives: " + lives;
         livesGracePeriod();
         clearCombo();
-        flash(document.body, "rgba(243, 140, 140, 0.25)", "rgb(255, 255, 255)");
+
+        document.body.style.transition = "none";
+        document.body.style.backgroundColor = "rgba(243, 140, 140, 0.25)";
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                document.body.style.transition = "background-color .5s ease-out";
+                document.body.style.backgroundColor = "rgb(255, 255, 255)";
+            });
+        });
+
         if (lives <= 0) {
             endGame();
         }
@@ -314,6 +323,7 @@ function updPos(target) {
     if (gameState == "ingame") {
         const xPos = Math.floor(Math.random() * 100);
         const yPos = Math.floor(Math.random() * 100);
+
         target.style.left = xPos + "%";
         target.style.top = yPos + "%";
 
@@ -330,6 +340,7 @@ function createTarget() {
     target.id = "btn";
     target.style.zIndex = 9999;
     gameFrame.append(target);
+
     console.log("TARGET CREATED");
 
     if (gameState == "ready") {
@@ -340,7 +351,18 @@ function createTarget() {
         updPos(target);
     }
 
-    flash(target, "rgb(146, 228, 161)", "rgb(255, 255, 255)");
+    target.style.transform = "translate(-50%, -50%) scale(0)";
+    target.style.backgroundColor = "rgb(146, 228, 161)";
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            target.style.transition = "transform .5s ease-out, scale .5s ease-out, background-color .5s ease-out";
+            target.style.transform = "translate(-50%, -50%) scale(1)";
+            target.style.backgroundColor = "rgb(255, 255, 255)";
+        });
+    });
+
+    // flash(target, "rgb(146, 228, 161)", "rgb(255, 255, 255)");
 }
 
 function clearTargets() {

@@ -24,7 +24,7 @@ function detectHitboxes() {
     let lastX;
     let lastY;
     document.addEventListener("mousemove", (e) => {
-        if (lastX && lastY) {
+        if (lastX && lastY && gameState == "ingame") {
             const distance = Math.hypot(e.clientX - lastX, e.clientY - lastY);
             if (distance < 5) {
                 return;
