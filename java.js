@@ -44,7 +44,19 @@ document.addEventListener("click", (event) => {
         console.log("HIT");
         checkAccuracy(element, event.clientX, event.clientY);
         checkCombo();
-        element.remove();
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                element.style.transition = "transform .15s ease-out, scale .15s ease-out, opacity .15s ease-out";
+                element.style.transform = "translate(-50%, -50%) scale(1.5)";
+                element.style.opacity = 0;
+            });
+        });
+
+        setTimeout(() => {
+            element.remove();
+        }, 150);
+
         updScore();
         createTarget();
     }
