@@ -296,12 +296,23 @@ function activateThreats() {
                 mouse.y = e.clientY - rect.top;
             });
 
-            function move() {
+            let lastTime = performance.now();
+
+            function move(now) {
+                if (gameState !== "ingame" || !tracker.isConnected) {
+                    tracker.remove();
+                    return;
+                }
+
+                const dt = Math.min((now - lastTime) / 1000, 0.1);
+                lastTime = now;
+
+                const realSpeed = speed * dt;
                 const dx = mouse.x - pos.x;
                 const dy = mouse.y - pos.y;
                 const distance = Math.hypot(dx, dy);
 
-                if (distance <= speed) {
+                if (distance <= realSpeed) {
                     pos.x = mouse.x;
                     pos.y = mouse.y;
                 } else {
