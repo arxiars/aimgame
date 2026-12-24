@@ -83,7 +83,6 @@ document.addEventListener("click", (event) => {
             gameState = "ingame";
             hitTarget();
             activateThreats();
-            activateUpgrades();
             readyText.style.visibility = "hidden";
         }
     } else if (gameState == "titleScreen") {

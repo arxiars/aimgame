@@ -1,4 +1,4 @@
-let upgradeShopIncrement = 5;
+const upgradeShopIncrement = 5;
 
 function displayUpgrades() {
     upgradesFrame.style.visibility = "visible";
@@ -26,7 +26,7 @@ function displayUpgrades() {
     }
 
     function assignSlot(btn, index, upg) {
-        if (!upg) {
+        if (upg == null) {
             btn.style.visibility = "hidden";
             return;
         }
@@ -43,6 +43,8 @@ function displayUpgrades() {
             if (points >= upg.price) {
                 onUpgradeSelect(upg);
                 updPoints(-upg.price);
+
+                activateUpgrade(upg.upgradeId);
 
                 const replacementUpg = getRandom();
                 assignSlot(btn, index, replacementUpg);
@@ -82,7 +84,7 @@ function displaySelections() {
     let selectedThreats = [];
 
     function getRandom() {
-        let randomThreat = threats[Math.floor(Math.random() * threats.length)];
+        const randomThreat = threats[Math.floor(Math.random() * threats.length)];
         if (
             !selectedThreats.includes(randomThreat) &&
             (!threatsInRound.includes(randomThreat) || randomThreat.stackable !== false)
@@ -114,5 +116,5 @@ function onThreatSelect(threat) {
 
     shopFrame.style.visibility = "hidden";
 
-    level % (upgradeShopIncrement + 1) === 0 ? displayUpgrades() : startRound();
+    level % upgradeShopIncrement === 0 ? displayUpgrades() : startRound();
 }
