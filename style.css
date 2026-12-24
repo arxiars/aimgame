@@ -14,18 +14,20 @@ button {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 100;
-    height: 100;
-    border-radius: 9999px;
+    width: 100px;
+    height: 100px;
+    /* border-radius: 9999px; */
     margin: auto;
 }
 
-#btn {
+.target,
+.hitTarget {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     border: 4px solid black;
+    border-radius: 9999px;
 }
 
 #titleText {
@@ -138,7 +140,8 @@ button {
     visibility: hidden;
 }
 
-#shopFrame {
+#shopFrame,
+#upgradesFrame {
     border: 5px solid black;
     height: 70%;
     width: 80%;
@@ -152,9 +155,16 @@ button {
     z-index: 999;
 }
 
+#upgradesFrame {
+    background-color: rgb(115, 149, 160);
+}
+
 #choice1,
+#upgChoice1,
 #choice2,
-#choice3 {
+#upgChoice2,
+#choice3,
+#upgChoice3 {
     border: 4px solid black;
     height: 200px;
     width: 200px;
@@ -165,303 +175,49 @@ button {
     transform: translate(-50%, -50%);
 }
 
-#choice1 {
+#choice1,
+#upgChoice1 {
     left: 20%;
 }
 
-#choice2 {
+#choice2,
+#upgChoice2 {
     left: 50%;
 }
 
-#choice3 {
+#choice3,
+#upgChoice3 {
     left: 80%;
 }
 
-/* div {
-    border: 5px solid red;
-} */
-
-.hitbox {
-    position: absolute;
-    top: 50%;
+#continueBtn {
     left: 50%;
+    top: 90%;
     transform: translate(-50%, -50%);
-}
-
-/* SPIKEBALL */
-
-#spikeball {
-    transition:
-        width 2s,
-        height 2s;
-    border-radius: 9999px;
-}
-
-#spikeballCore,
-#spikeballSpikes {
+    width: 300px;
+    height: 80px;
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    border-radius: 9999px;
-    width: 120%;
-    pointer-events: none;
-}
-
-#spikeballCore {
-    animation: coreSpin 12s linear infinite;
-    transform-origin: center center;
-}
-
-#spikeballSpikes {
-    animation: spikesSpin 4s linear infinite;
-    transform-origin: center center;
-}
-
-@keyframes coreSpin {
-    from {
-        transform: translate(-50%, -50%) rotate(0deg);
-    }
-    to {
-        transform: translate(-50%, -50%) rotate(360deg);
-    }
-}
-
-@keyframes spikesSpin {
-    from {
-        transform: translate(-50%, -50%) rotate(0deg);
-    }
-    to {
-        transform: translate(-50%, -50%) rotate(-360deg);
-    }
-}
-
-/* CRUSHER */
-
-#crusher {
-    background-color: rgb(116, 70, 70);
-    position: absolute;
-}
-
-/* LASER BEAMS */
-
-#laserBeamWarning,
-#laserBeam {
-    position: absolute;
-    transform: translateY(-50%);
-    width: 150%;
-    left: -25%;
-    visibility: hidden;
-}
-
-#laserBeamWarning {
-    background-color: rgba(255, 38, 0, 0.37);
-    height: 60px;
-}
-#laserBeam {
-    background-color: rgb(253, 52, 25);
-    height: 0px;
-}
-
-/* TIMEBOMB */
-
-#timebomb {
-    position: absolute;
-    background-color: rgba(170, 170, 170, 0.37);
-    height: 60px;
-}
-#timebombRange {
-    position: absolute;
-    background-color: rgba(199, 47, 47, 0.37);
-    border-radius: 9999px;
-}
-
-/* TRACKER */
-
-#tracker {
-    background-color: rgb(35, 189, 228);
-}
-
-#bg {
-    background-color: rgb(255, 255, 255);
-}
-h1,
-h2 {
-    text-align: center;
+    font-size: 50px;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 50;
-    color: black;
-    margin-top: 20;
-
-    user-select: none;
-    z-index: 999;
 }
 
-button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100;
-    height: 100;
-    border-radius: 9999px;
-    margin: auto;
-}
-
-#btn {
+#upgTitleText,
+#upgPriceText {
+    background-color: rgb(0, 225, 255);
     position: absolute;
-    top: 50%;
-    left: 50%;
     transform: translate(-50%, -50%);
-    border: 4px solid black;
-}
-
-#titleText {
-    position: absolute;
-    top: 44%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: black;
-    font-size: 65px;
-    user-select: none;
-}
-
-#startText {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 30px;
-    font-weight: bold;
-    visibility: visible;
-    background: none;
-    border-radius: 0;
-    color: black;
-    user-select: none;
-}
-
-#scoreText {
-    position: absolute;
-    top: 9.5%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 50px;
-}
-
-#levelText {
-    position: fixed;
-    top: 9%;
-    left: 10%;
-    transform: translate(-50%, -50%);
-    font-size: 25px;
-}
-
-#livesText {
-    position: absolute;
-    top: 9%;
-    left: 90%;
-    transform: translate(-50%, -50%);
-    font-size: 25px;
-}
-
-#pointsText {
-    position: absolute;
-    top: 12.5%;
-    left: 90%;
-    transform: translate(-50%, -50%);
-    font-size: 20px;
-}
-
-#accuracyText {
-    position: fixed;
-    pointer-events: none;
-    font-size: 25px;
-    margin: -120px;
-    transform: translate(-50%, -50%) scale(1);
-}
-
-#readyText {
-    position: absolute;
-    font-size: 20px;
-    visibility: hidden;
-    left: 50%;
-    top: 58%;
-    transform: translate(-50%, -50%);
-}
-
-#comboText {
-    position: absolute;
-    pointer-events: none;
-    font-size: 25px;
-    top: 15%;
-    left: 50%;
-    opacity: 0.5;
-    transform: translate(-50%, -50%);
-}
-
-#clearText {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    visibility: hidden;
-}
-
-#scoreText,
-#livesText,
-#levelText,
-#pointsText {
-    margin-top: -40px;
-    color: black;
-}
-
-#gameFrame {
-    border: 5px dotted black;
-    height: 85%;
-    width: 95%;
-    position: absolute;
-    top: 53%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    visibility: hidden;
-}
-
-#shopFrame {
-    border: 5px solid black;
-    height: 70%;
-    width: 80%;
-    margin: auto;
-    background-color: rgb(128, 128, 128);
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    visibility: hidden;
-    z-index: 999;
-}
-
-#choice1,
-#choice2,
-#choice3 {
-    border: 4px solid black;
-    height: 200px;
-    width: 200px;
+    width: 320px;
+    height: 50px;
     font-size: 40px;
-
-    position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    font-family: Arial, Helvetica, sans-serif;
 }
-
-#choice1 {
-    left: 20%;
-}
-
-#choice2 {
+#upgTitleText {
+    bottom: 74%;
     left: 50%;
 }
-
-#choice3 {
-    left: 80%;
+#upgPriceText {
+    top: 100%;
+    left: 50%;
 }
 
 /* div {

@@ -331,15 +331,3 @@ function activateThreats() {
 
     detectHitboxes();
 }
-
-function onSelect(threat) {
-    threatsInRound.push(threat);
-    threat.phase++;
-    console.log("THREAT:", threat);
-
-    level++;
-    targetsHit = 0;
-    requiredHits = level * baseRequirement;
-    gameFrame.innerHTML = "";
-    startRound();
-}

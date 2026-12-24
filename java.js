@@ -1,6 +1,9 @@
-// elements
+// frame elements
 const gameFrame = document.getElementById("gameFrame");
 const shopFrame = document.getElementById("shopFrame");
+const upgradesFrame = document.getElementById("upgradesFrame");
+
+// text elements
 const titleText = document.getElementById("titleText");
 const startText = document.getElementById("startText");
 const readyText = document.getElementById("readyText");
@@ -34,6 +37,7 @@ let hitRank;
 
 if (debugMode) {
     lives = 99999;
+    points = 99999;
     console.log("DEBUG MODE ON");
 }
 
@@ -41,24 +45,29 @@ document.addEventListener("click", (event) => {
     const element = event.target;
 
     function hitTarget() {
-        console.log("HIT");
-        checkAccuracy(element, event.clientX, event.clientY);
-        checkCombo();
+        if (element.hit === false) {
+            element.hit = true;
+            console.log("HIT");
+            checkAccuracy(element, event.clientX, event.clientY);
+            checkCombo();
 
-        requestAnimationFrame(() => {
+            element.className = "hitTarget"; // since removing the element is delayed for transition effects, the class will be removed first
+
             requestAnimationFrame(() => {
-                element.style.transition = "transform .15s ease-out, scale .15s ease-out, opacity .15s ease-out";
-                element.style.transform = "translate(-50%, -50%) scale(1.5)";
-                element.style.opacity = 0;
+                requestAnimationFrame(() => {
+                    element.style.transition = "transform .15s ease-out, scale .15s ease-out, opacity .15s ease-out";
+                    element.style.transform = "translate(-50%, -50%) scale(1.5)";
+                    element.style.opacity = 0;
+                });
             });
-        });
 
-        setTimeout(() => {
-            element.remove();
-        }, 150);
+            updScore();
+            createTarget();
 
-        updScore();
-        createTarget();
+            setTimeout(() => {
+                element.remove();
+            }, 150);
+        }
     }
 
     if (gameState == "ingame") {
@@ -66,14 +75,15 @@ document.addEventListener("click", (event) => {
             console.log("MISS");
             clearCombo();
             updLives();
-        } else if (element.id == "btn") {
+        } else if (element.className == "target") {
             hitTarget();
         }
     } else if (gameState == "ready") {
-        if (element.id == "btn") {
+        if (element.className == "target") {
             gameState = "ingame";
             hitTarget();
             activateThreats();
+            activateUpgrades();
             readyText.style.visibility = "hidden";
         }
     } else if (gameState == "titleScreen") {
@@ -283,32 +293,6 @@ function updLives() {
     }
 }
 
-function displaySelections() {
-    shopFrame.style.visibility = "visible";
-
-    let selectedThreats = [];
-
-    function getRandom() {
-        let randomThreat = threats[Math.floor(Math.random() * threats.length)];
-        if (
-            !selectedThreats.includes(randomThreat) &&
-            (!threatsInRound.includes(randomThreat) || randomThreat.stackable !== false)
-        ) {
-            selectedThreats.push(randomThreat);
-        }
-    }
-    while (selectedThreats.length < 3) {
-        getRandom();
-    }
-
-    for (let i = 0; i < selectedThreats.length; i++) {
-        const optionBtn = document.getElementById(`choice${i + 1}`);
-        optionBtn.textContent = selectedThreats[i].name;
-        optionBtn.onclick = () => onSelect(selectedThreats[i]); // onSelect is a function in threats.js
-    }
-    console.log(selectedThreats);
-}
-
 function intermission() {
     scoreText.textContent = "INTERMISSION";
     targetsHit = 0;
@@ -325,6 +309,8 @@ function updScore() {
     if (targetsHit >= requiredHits || (debugMode === true && targetsHit >= 2)) {
         console.log("REQUIRED HITS CLEARED!");
         gameState = "intermission";
+
+        clearTargets();
 
         document.getElementById("clearText").style.visibility = "visible";
         setTimeout(intermission, 1000);
@@ -348,37 +334,59 @@ function createTarget() {
         return;
     }
 
-    const target = document.createElement("button");
-    target.id = "btn";
-    target.style.zIndex = 9999;
-    gameFrame.append(target);
+    let currentTargets = gameFrame.querySelectorAll(".target").length;
+    let availableTargets = targetAmount - currentTargets;
 
-    console.log("TARGET CREATED");
+    if (availableTargets <= 0) return;
 
-    if (gameState == "ready") {
-        target.style.left = "50%";
-        target.style.top = "50%";
-        readyText.style.visibility = "visible";
-    } else if (gameState == "ingame" && debugMode === false) {
-        updPos(target);
+    function createElement() {
+        const target = document.createElement("button");
+        target.className = "target";
+        target.style.zIndex = 9999;
+        target.hit = false;
+
+        target.style.width = `${targetSize}px`;
+        target.style.height = `${targetSize}px`;
+
+        gameFrame.append(target);
+
+        console.log("TARGET CREATED");
+
+        if (gameState == "ready") {
+            target.style.left = "50%";
+            target.style.top = "50%";
+            readyText.style.visibility = "visible";
+        } else if (gameState == "ingame" && debugMode === false) {
+            updPos(target);
+        }
+
+        target.style.transform = "translate(-50%, -50%) scale(0)";
+        target.style.backgroundColor = "rgb(146, 228, 161)";
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                target.style.transition = "transform .5s ease-out, scale .5s ease-out, background-color .5s ease-out";
+                target.style.transform = "translate(-50%, -50%) scale(1)";
+                target.style.backgroundColor = "rgb(255, 255, 255)";
+            });
+        });
     }
 
-    target.style.transform = "translate(-50%, -50%) scale(0)";
-    target.style.backgroundColor = "rgb(146, 228, 161)";
-
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            target.style.transition = "transform .5s ease-out, scale .5s ease-out, background-color .5s ease-out";
-            target.style.transform = "translate(-50%, -50%) scale(1)";
-            target.style.backgroundColor = "rgb(255, 255, 255)";
-        });
-    });
-
-    // flash(target, "rgb(146, 228, 161)", "rgb(255, 255, 255)");
+    if (gameState == "ready") {
+        createElement();
+    } else if (gameState == "ingame") {
+        if (debugMode == true) {
+            createElement();
+        } else {
+            for (let i = 0; i < availableTargets; i++) {
+                createElement();
+            }
+        }
+    }
 }
 
 function clearTargets() {
-    const targets = document.querySelectorAll("#btn");
+    const targets = document.querySelectorAll(".target");
     targets.forEach((element) => element.remove());
 }
 
