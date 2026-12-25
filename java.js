@@ -41,14 +41,14 @@ if (debugMode) {
     console.log("DEBUG MODE ON");
 }
 
-document.addEventListener("click", (event) => {
-    const element = event.target;
+document.addEventListener("click", (e) => {
+    const element = e.target;
 
     function hitTarget() {
         if (element.hit === false) {
             element.hit = true;
             console.log("HIT");
-            checkAccuracy(element, event.clientX, event.clientY);
+            checkAccuracy(element, e.clientX, e.clientY);
             checkCombo();
 
             element.className = "hitTarget"; // since removing the element is delayed for transition effects, the class will be removed first
@@ -83,6 +83,12 @@ document.addEventListener("click", (event) => {
             gameState = "ingame";
             hitTarget();
             activateThreats();
+
+            const loopingUpgrades = upgrades.filter((upg) => upgradesInRound.includes(upg) && upg.looping === true);
+            for (const upg of loopingUpgrades) {
+                activateUpgrade(upg.upgradeId);
+            }
+
             readyText.style.visibility = "hidden";
         }
     } else if (gameState == "titleScreen") {
