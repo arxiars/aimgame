@@ -30,10 +30,9 @@ function activateUpgrade(num) {
         const goldTarget = document.createElement("div");
         goldTarget.className = "goldTarget";
         goldTarget.style.zIndex = 9999;
-        goldTarget.style.visibility = "visible";
-
         goldTarget.style.width = "0px";
         goldTarget.style.height = "0px";
+        goldTarget.style.opacity = "1";
 
         gameFrame.append(goldTarget);
 
@@ -43,7 +42,8 @@ function activateUpgrade(num) {
             if (element === goldTarget) {
                 console.log("GOLD HIT");
 
-                points += 20;
+                updPoints(20);
+                mouseNotify("+20 points!", "rgb(255, 214, 31)", 1);
 
                 element.style.visibility = "hidden";
             }

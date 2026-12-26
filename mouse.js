@@ -1,16 +1,16 @@
-// let mouse = {x: 0, y: 0}
+let mousePos = { x: 0, y: 0 };
 
-// document.addEventListener('mousemove', (event) => {
-//     if (gameState == "ingame") {
-//         mouse.x = event.clientX
-//         mouse.y = event.clientY
-//         console.log(mouse.x, mouse.y)
-//     }
-// })
+document.addEventListener("mousemove", (e) => {
+    if (gameState == "ingame" || gameState == "ready") {
+        mousePos.x = e.clientX;
+        mousePos.y = e.clientY;
+        // console.log(mousePos.x, mousePos.y);
 
-// function updateLoop() {
-//     requestAnimationFrame(updateLoop)
-// }
-// requestAnimationFrame(updateLoop)
+        detectHitboxes(e.clientX, e.clientY);
+    }
+});
 
-// test
+function loop() {
+    requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);

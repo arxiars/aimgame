@@ -48,7 +48,7 @@ document.addEventListener("click", (e) => {
         if (element.hit === false) {
             element.hit = true;
             console.log("HIT");
-            checkAccuracy(element, e.clientX, e.clientY);
+            checkAccuracy(element);
             checkCombo();
 
             element.className = "hitTarget"; // since removing the element is delayed for transition effects, the class will be removed first
@@ -157,73 +157,71 @@ function checkCombo() {
     }
 }
 
-function displayAccuracyText(xPos, yPos, accuracy, pointsEarned) {
+function mouseNotify(str, color, duration) {
     // accuracy text
-    const accuracyText = document.createElement("h2");
-    accuracyText.id = "accuracyText";
-    accuracyText.style.left = `${xPos}px`;
-    accuracyText.style.top = `${yPos}px`;
-    gameFrame.append(accuracyText);
+    const notificationText = document.createElement("h2");
+    notificationText.textContent = str;
+    notificationText.id = "notificationText";
+    notificationText.style.left = `${mousePos.x}px`;
+    notificationText.style.top = `${mousePos.y}px`;
+    gameFrame.append(notificationText);
 
-    let rankStr;
-    let rankColor;
-    if (accuracy < 30) {
-        rankStr = "bad..";
-        rankColor = "rgb(153, 44, 44)";
-    } else if (accuracy < 60) {
-        rankStr = "okay";
-        rankColor = "rgb(175, 116, 40)";
-    } else if (accuracy < 85) {
-        rankStr = "good!";
-        rankColor = "rgb(70, 170, 83)";
-    } else if (accuracy <= 100) {
-        rankStr = "swag!!";
-        rankColor = "rgb(50, 207, 207)";
-    }
-
-    const multiplierStr = comboPointsMultiplier > 1 ? `(x${comboPointsMultiplier.toFixed(2)} multiplier)` : "";
-    accuracyText.textContent = `${rankStr} +${pointsEarned.toFixed(2)} ${multiplierStr}`;
-
-    accuracyText.style.color = "rgb(255, 255, 255)";
-    accuracyText.style.opacity = "1";
-    accuracyText.style.transform = "translate(-50%, -50%) scale(1.2)";
+    notificationText.style.color = "rgb(255, 255, 255)";
+    notificationText.style.opacity = "1";
+    notificationText.style.transform = "translate(-50%, -50%) scale(1.2)";
 
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-            accuracyText.style.transition = "transform .75s ease-out, color .25s ease-out";
-            accuracyText.style.transform = "translate(-50%, -50%) scale(1)";
-            accuracyText.style.color = rankColor;
+            notificationText.style.transition = "transform .75s ease-out, color .25s ease-out";
+            notificationText.style.transform = "translate(-50%, -50%) scale(1)";
+            notificationText.style.color = color;
         });
     });
 
-    setTimeout(() => {
-        accuracyText.style.transition = "transform .5s ease-in, opacity .5s ease-in";
-        accuracyText.style.transform = "translate(-50%, -50%) scale(0)";
-        accuracyText.style.opacity = "0";
-    }, 750);
-    setTimeout(() => {
-        accuracyText.remove();
-    }, 1250);
+    setTimeout(
+        () => {
+            notificationText.style.transition = "transform .5s ease-in, opacity .5s ease-in";
+            notificationText.style.transform = "translate(-50%, -50%) scale(0)";
+            notificationText.style.opacity = "0";
+        },
+        duration ? duration * 1000 : 1000,
+    );
+    setTimeout(
+        () => {
+            notificationText.remove();
+        },
+        duration ? duration * 1000 + 500 : 1500,
+    );
 }
 
 // checking hit accuracy function
-function checkAccuracy(target, xPos, yPos) {
+function checkAccuracy(target) {
     const rect = target.getBoundingClientRect();
     const radius = rect.width / 2;
     const centerX = rect.left + radius;
     const centerY = rect.top + radius;
-    const distance = Math.hypot(xPos - centerX, yPos - centerY);
+    const distance = Math.hypot(mousePos.x - centerX, mousePos.y - centerY);
 
     const accuracy = Math.max(0, (1 - distance / radius) * 100);
 
+    let rankStr;
+    //     let rankColor;
     if (accuracy < 30) {
         hitRank = 4;
+        rankStr = "bad..";
+        rankColor = "rgb(153, 44, 44)";
     } else if (accuracy < 60) {
         hitRank = 3;
+        rankStr = "okay";
+        rankColor = "rgb(175, 116, 40)";
     } else if (accuracy < 85) {
         hitRank = 2;
+        rankStr = "good!";
+        rankColor = "rgb(70, 170, 83)";
     } else if (accuracy <= 100) {
         hitRank = 1;
+        rankStr = "swag!!";
+        rankColor = "rgb(50, 207, 207)";
     }
 
     if (preCombo > 5) {
@@ -239,9 +237,11 @@ function checkAccuracy(target, xPos, yPos) {
     const maxPoints = 5;
     const pointsEarned = Math.max(0, (1 - distance / radius) * maxPoints) * comboPointsMultiplier;
 
-    updPoints(pointsEarned);
+    const multiplierStr = comboPointsMultiplier > 1 ? `(x${comboPointsMultiplier.toFixed(2)} multiplier)` : "";
+    const fullStr = `${rankStr} +${pointsEarned.toFixed(2)} ${multiplierStr}`;
 
-    displayAccuracyText(xPos, yPos, accuracy, pointsEarned);
+    updPoints(pointsEarned);
+    mouseNotify(fullStr, rankColor, 1);
 }
 
 // update points

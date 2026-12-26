@@ -23,30 +23,28 @@ function detectHitboxes() {
     // detect if the player is hit while moving really fast
     let lastX;
     let lastY;
-    document.addEventListener("mousemove", (e) => {
-        if (lastX && lastY && gameState == "ingame") {
-            const distance = Math.hypot(e.clientX - lastX, e.clientY - lastY);
-            if (distance < 5) {
-                return;
-            }
-            const steps = Math.ceil(distance / 10);
+    if (lastX && lastY && gameState == "ingame") {
+        const distance = Math.hypot(mousePos.x - lastX, mousePos.y - lastY);
+        if (distance < 5) {
+            return;
+        }
+        const steps = Math.ceil(distance / 10);
 
-            for (let i = 0; i < steps; i++) {
-                const t = i / steps;
-                const x = lastX + (e.clientX - lastX) * t;
-                const y = lastY + (e.clientY - lastY) * t;
+        for (let i = 0; i < steps; i++) {
+            const t = i / steps;
+            const x = lastX + (mousePos.x - lastX) * t;
+            const y = lastY + (mousePos.y - lastY) * t;
 
-                const hitboxes = document.elementsFromPoint(x, y).find((el) => el.classList.contains("hitbox"));
+            const hitboxes = document.elementsFromPoint(x, y).find((el) => el.classList.contains("hitbox"));
 
-                if (hitboxes) {
-                    onHit();
-                    break;
-                }
+            if (hitboxes) {
+                onHit();
+                break;
             }
         }
-        lastX = e.clientX;
-        lastY = e.clientY;
-    });
+    }
+    lastX = mousePos.x;
+    lastY = mousePos.y;
 }
 
 function activateThreats() {
@@ -277,7 +275,7 @@ function activateThreats() {
             gameFrame.append(tracker);
 
             const rect = gameFrame.getBoundingClientRect();
-            const mouse = { x: 0, y: 0 };
+            // const mouse = { x: 0, y: 0 };
             const pos = {
                 x: Math.random() * rect.width,
                 y: Math.random() * rect.height,
@@ -287,14 +285,14 @@ function activateThreats() {
             tracker.style.left = `${pos.x}%`;
             tracker.style.top = `${pos.y}%`;
 
-            window.addEventListener("mousemove", (e) => {
-                if (gameState !== "ingame" || !tracker.isConnected) {
-                    tracker.remove();
-                    return;
-                }
-                mouse.x = e.clientX - rect.left;
-                mouse.y = e.clientY - rect.top;
-            });
+            // window.addEventListener("mousemove", (e) => {
+            //     if (gameState !== "ingame" || !tracker.isConnected) {
+            //         tracker.remove();
+            //         return;
+            //     }
+            //     mouse.x = e.clientX - rect.left;
+            //     mouse.y = e.clientY - rect.top;
+            // });
 
             let lastTime = performance.now();
 
@@ -308,13 +306,13 @@ function activateThreats() {
                 lastTime = now;
 
                 const realSpeed = speed * dt;
-                const dx = mouse.x - pos.x;
-                const dy = mouse.y - pos.y;
+                const dx = mousePos.x - pos.x;
+                const dy = mousePos.y - pos.y;
                 const distance = Math.hypot(dx, dy);
 
                 if (distance <= realSpeed) {
-                    pos.x = mouse.x;
-                    pos.y = mouse.y;
+                    pos.x = mousePos.x;
+                    pos.y = mousePos.y;
                 } else {
                     pos.x += (dx / distance) * speed;
                     pos.y += (dy / distance) * speed;
