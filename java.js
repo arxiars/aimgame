@@ -41,47 +41,58 @@ if (debugMode) {
     console.log("DEBUG MODE ON");
 }
 
+function hitTarget(target) {
+    if (!target.hit || target.hit) {
+        target.hit = true;
+        console.log("HIT");
+        checkAccuracy(target);
+        checkCombo();
+
+        target.className = "hitTarget"; // since removing the element is delayed for transition effects, the class will be removed first
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                target.style.transition = "transform .15s ease-out, scale .15s ease-out, opacity .15s ease-out";
+                target.style.transform = "translate(-50%, -50%) scale(1.5)";
+                target.style.opacity = 0;
+            });
+        });
+
+        updScore();
+        createTarget();
+
+        setTimeout(() => {
+            target.remove();
+        }, 150);
+    }
+}
 document.addEventListener("click", (e) => {
     const element = e.target;
 
-    function hitTarget() {
-        if (element.hit === false) {
-            element.hit = true;
-            console.log("HIT");
-            checkAccuracy(element);
-            checkCombo();
-
-            element.className = "hitTarget"; // since removing the element is delayed for transition effects, the class will be removed first
-
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    element.style.transition = "transform .15s ease-out, scale .15s ease-out, opacity .15s ease-out";
-                    element.style.transform = "translate(-50%, -50%) scale(1.5)";
-                    element.style.opacity = 0;
-                });
-            });
-
-            updScore();
-            createTarget();
-
-            setTimeout(() => {
-                element.remove();
-            }, 150);
-        }
-    }
-
     if (gameState == "ingame") {
-        if (element.id == "gameFrame") {
+        if (element.id == "gameFrame" || element == document.documentElement) {
             console.log("MISS");
             clearCombo();
             updLives();
         } else if (element.className == "target") {
-            hitTarget();
+            if (targetLink == true) {
+                if (Math.random() * 10 < 0.1) {
+                    console.log("TARGET LINK HIT");
+                    const targets = document.querySelectorAll(".target");
+                    for (let i = 0; i < targets.length; i++) {
+                        hitTarget(targets[i]);
+                    }
+                } else {
+                    hitTarget(element);
+                }
+            } else {
+                hitTarget(element);
+            }
         }
     } else if (gameState == "ready") {
         if (element.className == "target") {
             gameState = "ingame";
-            hitTarget();
+            hitTarget(element);
             activateThreats();
 
             const loopingUpgrades = upgrades.filter((upg) => upgradesInRound.includes(upg) && upg.looping === true);
@@ -205,26 +216,26 @@ function checkAccuracy(target) {
     const accuracy = Math.max(0, (1 - distance / radius) * 100);
 
     let rankStr;
-    //     let rankColor;
+    let rankColor;
     if (accuracy < 30) {
         hitRank = 4;
         rankStr = "bad..";
-        rankColor = "rgb(153, 44, 44)";
+        rankColor = "rgb(226, 73, 73)";
     } else if (accuracy < 60) {
         hitRank = 3;
         rankStr = "okay";
-        rankColor = "rgb(175, 116, 40)";
+        rankColor = "rgb(207, 153, 53)";
     } else if (accuracy < 85) {
         hitRank = 2;
         rankStr = "good!";
-        rankColor = "rgb(70, 170, 83)";
+        rankColor = "rgb(53, 184, 71)";
     } else if (accuracy <= 100) {
         hitRank = 1;
         rankStr = "swag!!";
-        rankColor = "rgb(50, 207, 207)";
+        rankColor = "rgb(40, 209, 209)";
     }
 
-    if (preCombo > 5) {
+    if (preCombo >= 5) {
         if (hitRank == 2) {
             comboPointsMultiplier += 0.05;
         } else if (hitRank == 1) {
@@ -249,18 +260,6 @@ function updPoints(amount) {
     points += amount;
     pointsText.textContent = "POINTS: " + points.toFixed(2);
 }
-
-// cosmetic function
-// function flash(element, flashColor, ogColor) {
-//     element.style.backgroundColor = flashColor;
-//     element.style.transition = "none";
-//     requestAnimationFrame(() => {
-//         requestAnimationFrame(() => {
-//             element.style.transition = "background-color .5s ease-out";
-//             element.style.backgroundColor = ogColor;
-//         });
-//     });
-// }
 
 function endGame() {
     gameState = "gameOver";
@@ -317,6 +316,8 @@ function updScore() {
 
         clearTargets();
 
+        updPoints(pointsBonus);
+
         document.getElementById("clearText").style.visibility = "visible";
         setTimeout(intermission, 1000);
     }
@@ -370,7 +371,8 @@ function createTarget() {
 
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-                target.style.transition = "transform .5s ease-out, scale .5s ease-out, background-color .5s ease-out";
+                target.style.transition =
+                    "transform .25s ease-out, scale .25s ease-out, background-color .25s ease-out";
                 target.style.transform = "translate(-50%, -50%) scale(1)";
                 target.style.backgroundColor = "rgb(255, 255, 255)";
             });

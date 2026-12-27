@@ -60,7 +60,7 @@ button {
 
 #scoreText {
     position: absolute;
-    top: 9.5%;
+    top: 8%;
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 50px;
@@ -68,15 +68,15 @@ button {
 
 #levelText {
     position: fixed;
-    top: 9%;
-    left: 10%;
+    top: 11.5%;
+    left: 50%;
     transform: translate(-50%, -50%);
     font-size: 25px;
 }
 
 #livesText {
     position: absolute;
-    top: 9%;
+    top: 8%;
     left: 90%;
     transform: translate(-50%, -50%);
     font-size: 25px;
@@ -84,8 +84,8 @@ button {
 
 #pointsText {
     position: absolute;
-    top: 12.5%;
-    left: 90%;
+    top: 8%;
+    left: 10%;
     transform: translate(-50%, -50%);
     font-size: 20px;
 }
@@ -134,7 +134,7 @@ button {
 }
 
 #gameFrame {
-    border: 5px dotted black;
+    /* border: 5px dotted black; */
     height: 85%;
     width: 95%;
     position: absolute;

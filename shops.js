@@ -4,24 +4,28 @@ function displayUpgrades() {
     upgradesFrame.style.visibility = "visible";
 
     let selectedUpgrades = [];
+    let inShop = new Set();
 
     function getRandom() {
-        const availableUpgrades = upgrades.filter(
-            (upg) =>
-                !selectedUpgrades.includes(upg) &&
-                !upgradesInRound.includes(upg) &&
-                upg.stackable !== false &&
-                upg.minLevel <= level,
-        );
+        const availableUpgrades = upgrades.filter((upg) => {
+            if (inShop.has(upg.upgradeId)) return false;
+            if (upg.minLevel > level) return false;
 
-        return availableUpgrades.length === 0
-            ? null
-            : availableUpgrades[Math.floor(Math.random() * availableUpgrades.length)];
+            const currentStack = upgradesInRound.filter((u) => u.upgradeId === upg.upgradeId).length;
+            return currentStack < upg.maxStack;
+        });
+
+        if (availableUpgrades.length === 0) return null;
+
+        const chosenUpg = availableUpgrades[Math.floor(Math.random() * availableUpgrades.length)];
+        inShop.add(chosenUpg.upgradeId);
+        return chosenUpg;
     }
 
     while (selectedUpgrades.length < 3) {
         const nextUpg = getRandom();
-        if (!nextUpg) break;
+        if (nextUpg == null) break;
+
         selectedUpgrades.push(nextUpg);
     }
 

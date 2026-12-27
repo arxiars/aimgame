@@ -1,14 +1,17 @@
 const upgrades = [
-    { name: "Additional Target", upgradeId: 1, price: 200, minLevel: 5 },
-    { name: "Bigger Targets", upgradeId: 2, price: 120, minLevel: 5 },
-    { name: "Gold Targets", upgradeId: 3, price: 10, minLevel: 5, looping: true },
-    { name: "upgrade 4", upgradeId: 4, price: 10, minLevel: 5 },
-    { name: "upgrade 5", upgradeId: 5, price: 10, minLevel: 5 },
-    { name: "Target Link", upgradeId: 5, price: 10, minLevel: 10 },
+    { name: "Additional Target", upgradeId: 1, price: 200, minLevel: 5, maxStack: 2 },
+    { name: "Bigger Targets", upgradeId: 2, price: 120, minLevel: 5, maxStack: 3 },
+    { name: "Gold Targets", upgradeId: 3, price: 150, minLevel: 5, maxStack: 1, looping: true },
+    { name: "Target Link", upgradeId: 4, price: 10, minLevel: 10, maxStack: 1 },
+    { name: "w economy", upgradeId: 5, price: 80, minLevel: 5, maxStack: 4 },
+    { name: "upgrade 6", upgradeId: 6, price: 10, minLevel: 5, maxStack: 1 },
 ];
 
 let targetSize = 100;
 let targetAmount = 1;
+
+let targetLink = false;
+let pointsBonus = 0;
 
 let upgradesInRound = [];
 
@@ -21,7 +24,7 @@ function activateUpgrade(num) {
     // BIGGER TARGETS
     if (num === 2) {
         console.log("BIGGER TARGETS");
-        targetSize += 20;
+        targetSize += 10;
     }
     // GOLD TARGETS
     if (num === 3) {
@@ -88,5 +91,11 @@ function activateUpgrade(num) {
         }
 
         setTimeout(changePos, 3000);
+    }
+    if (num === 4) {
+        targetLink = true;
+    }
+    if (num === 5) {
+        pointsBonus += 10;
     }
 }
