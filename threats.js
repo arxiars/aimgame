@@ -1,10 +1,10 @@
 const threats = [
-    { name: "Spikeball", phase: 0, threatId: 1 },
-    { name: "Crusher", phase: 0, threatId: 2 },
-    { name: "Laser Beams", phase: 0, threatId: 3 },
-    { name: "Timebomb", phase: 0, threatId: 4 },
-    { name: "Tracker", phase: 0, threatId: 5, stackable: false },
-    { name: "Dasher", phase: 0, threatId: 6 },
+    { name: "Spikeball", phase: 0, threatId: 1, minLevel: 1 },
+    { name: "Crusher", phase: 0, threatId: 2, minLevel: 1 },
+    { name: "Laser Beams", phase: 0, threatId: 3, minLevel: 5 },
+    { name: "Timebomb", phase: 0, threatId: 4, minLevel: 1 },
+    { name: "Tracker", phase: 0, threatId: 5, minLevel: 1, stackable: false },
+    { name: "Dasher", phase: 0, threatId: 6, minLevel: 1 },
 ];
 
 let threatsInRound = [];
@@ -336,6 +336,8 @@ function activateThreats() {
 
             gameFrame.append(dasher);
 
+            const randomDelay = () => 1000 + Math.random() * 2000;
+
             function dash() {
                 if (gameState !== "ingame") {
                     dasher.remove();
@@ -355,7 +357,7 @@ function activateThreats() {
                     }
                 }, 1000);
             }
-            setTimeout(dash, 2000);
+            setTimeout(dash, randomDelay());
         }
     }
 

@@ -94,6 +94,7 @@ function displayThreatSelection() {
         if (
             !selectedThreats.includes(randomThreat) &&
             (!threatsInRound.includes(randomThreat) || randomThreat.stackable !== false) &&
+            randomThreat.minLevel <= level &&
             randomThreat.threatId !== lastSelectedThreat?.threatId
         ) {
             selectedThreats.push(randomThreat);
