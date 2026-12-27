@@ -1,6 +1,6 @@
 const upgradeShopIncrement = 5;
 
-function displayUpgrades() {
+function displayUpgradeSelection() {
     upgradesFrame.style.visibility = "visible";
 
     let selectedUpgrades = [];
@@ -82,8 +82,10 @@ function onUpgradeSelect(upgrade) {
     console.log("UPGRADE:", upgrade);
 }
 
-function displaySelections() {
-    shopFrame.style.visibility = "visible";
+let lastSelectedThreat = null;
+
+function displayThreatSelection() {
+    threatsFrame.style.visibility = "visible";
 
     let selectedThreats = [];
 
@@ -91,7 +93,8 @@ function displaySelections() {
         const randomThreat = threats[Math.floor(Math.random() * threats.length)];
         if (
             !selectedThreats.includes(randomThreat) &&
-            (!threatsInRound.includes(randomThreat) || randomThreat.stackable !== false)
+            (!threatsInRound.includes(randomThreat) || randomThreat.stackable !== false) &&
+            randomThreat.threatId !== lastSelectedThreat?.threatId
         ) {
             selectedThreats.push(randomThreat);
         }
@@ -101,7 +104,7 @@ function displaySelections() {
     }
 
     for (let i = 0; i < selectedThreats.length; i++) {
-        const optionBtn = document.getElementById(`choice${i + 1}`);
+        const optionBtn = document.getElementById(`threatChoice${i + 1}`);
         optionBtn.textContent = selectedThreats[i].name;
         optionBtn.onclick = () => onThreatSelect(selectedThreats[i]);
     }
@@ -113,12 +116,14 @@ function onThreatSelect(threat) {
     threat.phase++;
     console.log("THREAT:", threat);
 
+    lastSelectedThreat = threat;
+
     level++;
     targetsHit = 0;
     requiredHits = level * baseRequirement;
     gameFrame.innerHTML = "";
 
-    shopFrame.style.visibility = "hidden";
+    threatsFrame.style.visibility = "hidden";
 
-    level % upgradeShopIncrement === 0 ? displayUpgrades() : startRound();
+    level % upgradeShopIncrement === 0 ? displayUpgradeSelection() : startRound();
 }

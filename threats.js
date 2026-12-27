@@ -4,6 +4,7 @@ const threats = [
     { name: "Laser Beams", phase: 0, threatId: 3 },
     { name: "Timebomb", phase: 0, threatId: 4 },
     { name: "Tracker", phase: 0, threatId: 5, stackable: false },
+    { name: "Dasher", phase: 0, threatId: 6 },
 ];
 
 let threatsInRound = [];
@@ -215,7 +216,7 @@ function activateThreats() {
 
             const ogColor = getComputedStyle(timebomb).backgroundColor;
             const flashTimes = [
-                500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4250, 4500, 4750, 5000, 5250, 5500, 5750, 6000,
+                500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4200, 4400, 4600, 4800, 5000, 5200, 5400, 5600,
             ];
 
             const randomDelay = () => 2000 + Math.random() * 2000;
@@ -244,12 +245,12 @@ function activateThreats() {
                     timebomb.style.visibility = "hidden";
                     hitRange.style.visibility = "visible";
                     hitRange.style.transition = "width .2s ease-out, height .2s ease-out";
-                    hitRange.style.width = "160px";
-                    hitRange.style.height = "160px";
-                }, 6250);
+                    hitRange.style.width = "180px";
+                    hitRange.style.height = "180px";
+                }, 5800);
 
                 setTimeout(() => {
-                    hitRange.style.transition = "width .75s ease-in, height .75s ease-in, visibility .75s";
+                    hitRange.style.transition = "width .5s ease-in, height .5s ease-in, visibility .5s";
                     hitRange.style.width = "0px";
                     hitRange.style.height = "0px";
                     hitRange.style.visibility = "hidden";
@@ -257,7 +258,7 @@ function activateThreats() {
                     if (timebomb.isConnected) {
                         setTimeout(changePos, randomDelay());
                     }
-                }, 6500);
+                }, 6000);
             }
             setTimeout(changePos, randomDelay());
         }
@@ -275,7 +276,6 @@ function activateThreats() {
             gameFrame.append(tracker);
 
             const rect = gameFrame.getBoundingClientRect();
-            // const mouse = { x: 0, y: 0 };
             const pos = {
                 x: Math.random() * rect.width,
                 y: Math.random() * rect.height,
@@ -284,15 +284,6 @@ function activateThreats() {
 
             tracker.style.left = `${pos.x}%`;
             tracker.style.top = `${pos.y}%`;
-
-            // window.addEventListener("mousemove", (e) => {
-            //     if (gameState !== "ingame" || !tracker.isConnected) {
-            //         tracker.remove();
-            //         return;
-            //     }
-            //     mouse.x = e.clientX - rect.left;
-            //     mouse.y = e.clientY - rect.top;
-            // });
 
             let lastTime = performance.now();
 
@@ -318,12 +309,53 @@ function activateThreats() {
                     pos.y += (dy / distance) * speed;
                 }
 
-                tracker.style.left = `${pos.x}px`;
-                tracker.style.top = `${pos.y}px`;
+                tracker.style.left = `${pos.x - rect.left}px`;
+                tracker.style.top = `${pos.y - rect.top}px`;
                 requestAnimationFrame(move);
             }
 
             requestAnimationFrame(move);
+        }
+
+        // DASHER
+        if (num === 6) {
+            console.log("DASHER");
+
+            const dasher = document.createElement("div");
+            dasher.className = "hitbox";
+            dasher.id = "dasher";
+            dasher.style.width = "80px";
+            dasher.style.height = "80px";
+
+            const xPos = Math.floor(Math.random() * 100);
+            const yPos = Math.floor(Math.random() * 100);
+            dasher.style.left = `${xPos}%`;
+            dasher.style.top = `${yPos}%`;
+
+            const rect = gameFrame.getBoundingClientRect();
+
+            gameFrame.append(dasher);
+
+            function dash() {
+                if (gameState !== "ingame") {
+                    dasher.remove();
+                    return;
+                }
+
+                dasher.style.transition = "background-color .8s ease-in";
+                dasher.style.backgroundColor = "rgb(255, 169, 169)";
+
+                setTimeout(() => {
+                    dasher.style.transition = "left 1s ease-out, top 1s ease-out, background-color .25s ease-out";
+                    dasher.style.left = `${mousePos.x - rect.left}px`;
+                    dasher.style.top = `${mousePos.y - rect.top}px`;
+                    dasher.style.backgroundColor = "blueviolet";
+                    if (dasher.isConnected) {
+                        setTimeout(dash, 2000);
+                    }
+                }, 1000);
+            }
+            setTimeout(dash, 2000);
         }
     }
 

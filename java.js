@@ -1,6 +1,6 @@
 // frame elements
 const gameFrame = document.getElementById("gameFrame");
-const shopFrame = document.getElementById("shopFrame");
+const threatsFrame = document.getElementById("threatsFrame");
 const upgradesFrame = document.getElementById("upgradesFrame");
 
 // text elements
@@ -76,7 +76,7 @@ document.addEventListener("click", (e) => {
             updLives();
         } else if (element.className == "target") {
             if (targetLink == true) {
-                if (Math.random() * 10 < 0.1) {
+                if (Math.random() * 10 < 0.5) {
                     console.log("TARGET LINK HIT");
                     const targets = document.querySelectorAll(".target");
                     for (let i = 0; i < targets.length; i++) {
@@ -302,7 +302,7 @@ function intermission() {
     targetsHit = 0;
     gameFrame.style.visibility = "hidden";
     document.getElementById("clearText").style.visibility = "hidden";
-    displaySelections();
+    displayThreatSelection();
     console.log("INTERMISSION");
 }
 
@@ -402,7 +402,7 @@ function startRound() {
     titleText.style.visibility = "hidden";
     startText.style.visibility = "hidden";
     gameFrame.style.visibility = "visible";
-    shopFrame.style.visibility = "hidden";
+    threatsFrame.style.visibility = "hidden";
 
     levelText.textContent = "LEVEL " + level;
     if (debugMode === true) {

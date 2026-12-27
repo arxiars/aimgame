@@ -39,6 +39,8 @@ function activateUpgrade(num) {
 
         gameFrame.append(goldTarget);
 
+        const randomDelay = () => 3000 + Math.random() * 6000;
+
         document.addEventListener("click", (e) => {
             const element = e.target;
 
@@ -85,14 +87,16 @@ function activateUpgrade(num) {
                 goldTarget.style.opacity = "0";
 
                 if (goldTarget.isConnected) {
-                    setTimeout(changePos, 2000);
+                    setTimeout(changePos, randomDelay());
                 }
             }, 6000);
         }
 
-        setTimeout(changePos, 3000);
+        setTimeout(changePos, randomDelay());
     }
+    // TARGET LINK
     if (num === 4) {
+        console.log("TARGET LINK");
         targetLink = true;
     }
     if (num === 5) {
