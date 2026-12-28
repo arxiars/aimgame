@@ -206,11 +206,20 @@ function activateThreats() {
             timebomb.style.height = "60px";
             timebomb.style.visibility = "hidden";
 
+            const hitRangePrev = document.createElement("div");
+            hitRangePrev.id = "timebombRangePrev";
+            hitRangePrev.style.width = "180px";
+            hitRangePrev.style.height = "180px";
+            hitRangePrev.style.visibility = "hidden";
+
             const hitRange = document.createElement("div");
             hitRange.className = "hitbox";
             hitRange.id = "timebombRange";
             hitRange.style.visibility = "hidden";
+            hitRange.style.width = "0px";
+            hitRange.style.height = "0px";
 
+            timebomb.append(hitRangePrev);
             timebomb.append(hitRange);
             gameFrame.append(timebomb);
 
@@ -231,7 +240,9 @@ function activateThreats() {
                 const yPos = Math.floor(Math.random() * 100);
                 timebomb.style.left = `${xPos}%`;
                 timebomb.style.top = `${yPos}%`;
+
                 timebomb.style.visibility = "visible";
+                hitRangePrev.style.visibility = "visible";
                 hitRange.style.visibility = "hidden";
 
                 flashTimes.forEach((time, i) => {
@@ -243,8 +254,9 @@ function activateThreats() {
 
                 setTimeout(() => {
                     timebomb.style.visibility = "hidden";
+                    hitRangePrev.style.visibility = "hidden";
                     hitRange.style.visibility = "visible";
-                    hitRange.style.transition = "width .2s ease-out, height .2s ease-out";
+                    hitRange.style.transition = "width .15s ease-out, height .15s ease-out";
                     hitRange.style.width = "180px";
                     hitRange.style.height = "180px";
                 }, 5800);
@@ -273,19 +285,21 @@ function activateThreats() {
             tracker.style.width = "60px";
             tracker.style.height = "60px";
 
-            gameFrame.append(tracker);
+            let lastTime = performance.now();
+            const speed = 3;
 
             const rect = gameFrame.getBoundingClientRect();
             const pos = {
                 x: Math.random() * rect.width,
                 y: Math.random() * rect.height,
             };
-            const speed = 3;
-
             tracker.style.left = `${pos.x}%`;
             tracker.style.top = `${pos.y}%`;
 
-            let lastTime = performance.now();
+            function spawnTracker() {
+                gameFrame.append(tracker);
+                requestAnimationFrame(move);
+            }
 
             function move(now) {
                 if (gameState !== "ingame" || !tracker.isConnected) {
@@ -314,7 +328,7 @@ function activateThreats() {
                 requestAnimationFrame(move);
             }
 
-            requestAnimationFrame(move);
+            setTimeout(spawnTracker, 2000);
         }
 
         // DASHER
@@ -336,7 +350,7 @@ function activateThreats() {
 
             gameFrame.append(dasher);
 
-            const randomDelay = () => 1000 + Math.random() * 2000;
+            const randomDelay = () => 1000 + Math.random() * 3000;
 
             function dash() {
                 if (gameState !== "ingame") {

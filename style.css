@@ -312,13 +312,22 @@ button {
 
 /* TIMEBOMB */
 
-#timebomb {
-    position: absolute;
-    background-color: rgba(170, 170, 170, 0.37);
-    height: 60px;
-}
+#timebomb,
+#timebombRangePrev,
 #timebombRange {
     position: absolute;
+    transform: translate(-50%, -50%);
+}
+#timebomb {
+    background-color: rgba(170, 170, 170, 0.37);
+}
+#timebombRangePrev {
+    border: 4px dotted rgb(221, 53, 53);
+    border-radius: 9999px;
+    top: 50%;
+    left: 50%;
+}
+#timebombRange {
     background-color: rgba(199, 47, 47, 0.37);
     border-radius: 9999px;
 }
