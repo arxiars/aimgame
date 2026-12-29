@@ -1,8 +1,8 @@
 const upgrades = [
     { name: "Extra Target", upgradeId: 1, price: 180, minLevel: 10, maxStack: 2 },
     { name: "Bigger Targets", upgradeId: 2, price: 80, minLevel: 5, maxStack: 3 },
-    { name: "Gold Targets", upgradeId: 3, price: 120, minLevel: 5, maxStack: 1, looping: true },
-    { name: "Target Link", upgradeId: 4, price: 100, minLevel: 10, maxStack: 1 },
+    { name: "Gold Targets", upgradeId: 3, price: 200, minLevel: 10, maxStack: 1, looping: true },
+    { name: "Target Link", upgradeId: 4, price: 300, minLevel: 10, maxStack: 1 },
     { name: "clear bonus", upgradeId: 5, price: 60, minLevel: 5, maxStack: 4 },
     { name: "economy yield", upgradeId: 6, price: 40, minLevel: 5, maxStack: 4 },
 ];

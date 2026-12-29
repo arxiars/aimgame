@@ -34,6 +34,9 @@ let comboThreshold;
 let comboPointsMultiplier = 1;
 
 let hitRank;
+let hitAccuracy;
+
+let linkedTargetSpawned = false;
 
 if (debugMode) {
     lives = 99999;
@@ -41,30 +44,28 @@ if (debugMode) {
     console.log("DEBUG MODE ON");
 }
 
-function hitTarget(target) {
-    if (!target.hit || target.hit) {
-        target.hit = true;
-        console.log("HIT");
-        checkAccuracy(target);
-        checkCombo();
+function hitTarget(target, isLinked) {
+    if (target.hit) return;
+    target.hit = true;
+    console.log("HIT");
+    checkAccuracy(target, isLinked);
+    checkCombo();
+    target.className = "hitTarget"; // since removing the element is delayed for transition effects, the class will be removed first
 
-        target.className = "hitTarget"; // since removing the element is delayed for transition effects, the class will be removed first
-
+    requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                target.style.transition = "transform .15s ease-out, scale .15s ease-out, opacity .15s ease-out";
-                target.style.transform = "translate(-50%, -50%) scale(1.5)";
-                target.style.opacity = 0;
-            });
+            target.style.transition = "transform .15s ease-out, scale .15s ease-out, opacity .15s ease-out";
+            target.style.transform = "translate(-50%, -50%) scale(1.5)";
+            target.style.opacity = 0;
         });
+    });
 
-        updScore();
-        createTarget();
+    updScore();
+    createTarget();
 
-        setTimeout(() => {
-            target.remove();
-        }, 150);
-    }
+    setTimeout(() => {
+        target.remove();
+    }, 150);
 }
 document.addEventListener("click", (e) => {
     const element = e.target;
@@ -75,18 +76,21 @@ document.addEventListener("click", (e) => {
             clearCombo();
             updLives();
         } else if (element.className == "target") {
-            if (targetLink == true) {
-                if (Math.random() * 10 < 0.5) {
-                    console.log("TARGET LINK HIT");
-                    const targets = document.querySelectorAll(".target");
-                    for (let i = 0; i < targets.length; i++) {
-                        hitTarget(targets[i]);
+            if (element.id == "linkedTarget") {
+                console.log("TARGET LINK HIT");
+
+                const targets = document.querySelectorAll(".target");
+
+                hitTarget(element, false);
+                linkedTargetSpawned = false;
+
+                for (const target of targets) {
+                    if (target !== element && !target.hit) {
+                        hitTarget(target, true);
                     }
-                } else {
-                    hitTarget(element);
                 }
             } else {
-                hitTarget(element);
+                hitTarget(element, false);
             }
         }
     } else if (gameState == "ready") {
@@ -168,18 +172,19 @@ function checkCombo() {
     }
 }
 
-function mouseNotify(str, color, duration) {
+function mouseNotify(posX, posY, str, color, duration) {
     // accuracy text
     const notificationText = document.createElement("h2");
     notificationText.textContent = str;
     notificationText.id = "notificationText";
-    notificationText.style.left = `${mousePos.x}px`;
-    notificationText.style.top = `${mousePos.y}px`;
-    gameFrame.append(notificationText);
+    notificationText.style.left = posX ? `${posX}px` : `${mousePos.x}px`;
+    notificationText.style.top = posY ? `${posY}px` : `${mousePos.x}px`;
 
     notificationText.style.color = "rgb(255, 255, 255)";
     notificationText.style.opacity = "1";
     notificationText.style.transform = "translate(-50%, -50%) scale(1.2)";
+
+    gameFrame.append(notificationText);
 
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -206,30 +211,33 @@ function mouseNotify(str, color, duration) {
 }
 
 // checking hit accuracy function
-function checkAccuracy(target) {
+function checkAccuracy(target, useCurrentAcc) {
     const rect = target.getBoundingClientRect();
     const radius = rect.width / 2;
     const centerX = rect.left + radius;
     const centerY = rect.top + radius;
     const distance = Math.hypot(mousePos.x - centerX, mousePos.y - centerY);
 
-    const accuracy = Math.max(0, (1 - distance / radius) * 100);
+    if (!useCurrentAcc) {
+        const accuracy = Math.max(0, (1 - distance / radius) * 100);
+        hitAccuracy = accuracy;
+    }
 
     let rankStr;
     let rankColor;
-    if (accuracy < 30) {
+    if (hitAccuracy < 30) {
         hitRank = 4;
         rankStr = "bad..";
         rankColor = "rgb(226, 73, 73)";
-    } else if (accuracy < 60) {
+    } else if (hitAccuracy < 60) {
         hitRank = 3;
         rankStr = "okay";
         rankColor = "rgb(207, 153, 53)";
-    } else if (accuracy < 85) {
+    } else if (hitAccuracy < 85) {
         hitRank = 2;
         rankStr = "good!";
         rankColor = "rgb(53, 184, 71)";
-    } else if (accuracy <= 100) {
+    } else if (hitAccuracy <= 100) {
         hitRank = 1;
         rankStr = "swag!!";
         rankColor = "rgb(40, 209, 209)";
@@ -246,18 +254,24 @@ function checkAccuracy(target) {
     console.log("COMBO POINTS MULTIPLIER: " + comboPointsMultiplier);
 
     const maxPoints = 4 * pointsYield;
-    const pointsEarned = Math.max(0, (1 - distance / radius) * maxPoints) * comboPointsMultiplier;
+    const pointsEarned = (hitAccuracy / 100) * maxPoints * comboPointsMultiplier;
 
     const multiplierStr = comboPointsMultiplier > 1 ? `(x${comboPointsMultiplier.toFixed(2)} multiplier)` : "";
     const fullStr = `${rankStr} +${pointsEarned.toFixed(2)} ${multiplierStr}`;
 
     updPoints(pointsEarned);
-    mouseNotify(fullStr, rankColor, 1);
+
+    const x = useCurrentAcc ? centerX : mousePos.x;
+    const y = useCurrentAcc ? centerY : mousePos.y;
+
+    mouseNotify(x, y, fullStr, rankColor, 1);
 }
 
 // update points
 function updPoints(amount) {
-    points += amount;
+    if (amount) {
+        points += amount;
+    }
 
     const yieldStr = pointsYield !== 1 ? ` (x${pointsYield})` : "";
     pointsText.textContent = "POINTS: " + points.toFixed(2) + yieldStr;
@@ -357,6 +371,12 @@ function createTarget() {
         target.style.width = `${targetSize}px`;
         target.style.height = `${targetSize}px`;
 
+        if (targetLink == true && !linkedTargetSpawned && Math.random() * 10 < 0.5) {
+            target.id = "linkedTarget";
+            target.style.border = "4px solid blue";
+            linkedTargetSpawned = true;
+        }
+
         gameFrame.append(target);
 
         console.log("TARGET CREATED");
@@ -412,7 +432,8 @@ function startRound() {
         levelText.textContent += " | DEBUG MODE";
     }
     livesText.textContent = "LIVES: " + lives;
-    pointsText.textContent = "POINTS: " + points.toFixed(2);
+
+    updPoints();
 
     scoreText.textContent = "0 / " + requiredHits;
     gameState = "ready";
