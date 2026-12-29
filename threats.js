@@ -286,7 +286,7 @@ function activateThreats() {
             tracker.style.height = "60px";
 
             let lastTime = performance.now();
-            const speed = 3;
+            const speed = 3.5;
 
             const rect = gameFrame.getBoundingClientRect();
             const pos = {
@@ -298,7 +298,7 @@ function activateThreats() {
 
             function spawnTracker() {
                 gameFrame.append(tracker);
-                requestAnimationFrame(move);
+                move();
             }
 
             function move(now) {
@@ -325,7 +325,9 @@ function activateThreats() {
 
                 tracker.style.left = `${pos.x - rect.left}px`;
                 tracker.style.top = `${pos.y - rect.top}px`;
-                requestAnimationFrame(move);
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(move);
+                });
             }
 
             setTimeout(spawnTracker, 2000);
@@ -359,7 +361,7 @@ function activateThreats() {
                 }
 
                 dasher.style.transition = "background-color .8s ease-in";
-                dasher.style.backgroundColor = "rgb(255, 169, 169)";
+                dasher.style.backgroundColor = "rgb(255, 111, 111)";
 
                 setTimeout(() => {
                     dasher.style.transition = "left 1s ease-out, top 1s ease-out, background-color .25s ease-out";

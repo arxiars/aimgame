@@ -134,7 +134,7 @@ button {
 }
 
 #gameFrame {
-    border: 5px dotted black;
+    /* border: 5px dotted black; */
     height: 82%;
     width: 92%;
     position: absolute;

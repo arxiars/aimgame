@@ -11,6 +11,10 @@ document.addEventListener("mousemove", (e) => {
 });
 
 function loop() {
-    requestAnimationFrame(loop);
+    requestAnimationFrame(() => {
+        requestAnimationFrame(loop);
+    });
 }
-requestAnimationFrame(loop);
+requestAnimationFrame(() => {
+    requestAnimationFrame(loop);
+});

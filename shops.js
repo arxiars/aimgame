@@ -62,11 +62,6 @@ function displayUpgradeSelection() {
     }
 
     document.getElementById("continueBtn").onclick = () => {
-        level++;
-        targetsHit = 0;
-        requiredHits = level * baseRequirement;
-        gameFrame.innerHTML = "";
-
         upgradesFrame.style.visibility = "hidden";
         document.getElementById("upgChoice1").style.visibility = "hidden";
         document.getElementById("upgChoice2").style.visibility = "hidden";
@@ -114,7 +109,6 @@ function displayThreatSelection() {
 
 function onThreatSelect(threat) {
     threatsInRound.push(threat);
-    threat.phase++;
     console.log("THREAT:", threat);
 
     lastSelectedThreat = threat;

@@ -1,24 +1,26 @@
 const upgrades = [
-    { name: "Additional Target", upgradeId: 1, price: 200, minLevel: 5, maxStack: 2 },
-    { name: "Bigger Targets", upgradeId: 2, price: 120, minLevel: 5, maxStack: 3 },
-    { name: "Gold Targets", upgradeId: 3, price: 150, minLevel: 5, maxStack: 1, looping: true },
+    { name: "Extra Target", upgradeId: 1, price: 180, minLevel: 10, maxStack: 2 },
+    { name: "Bigger Targets", upgradeId: 2, price: 80, minLevel: 5, maxStack: 3 },
+    { name: "Gold Targets", upgradeId: 3, price: 120, minLevel: 5, maxStack: 1, looping: true },
     { name: "Target Link", upgradeId: 4, price: 100, minLevel: 10, maxStack: 1 },
-    { name: "w economy", upgradeId: 5, price: 80, minLevel: 5, maxStack: 4 },
-    { name: "economy yield (does not work rn)", upgradeId: 6, price: 10, minLevel: 5, maxStack: 1 },
+    { name: "clear bonus", upgradeId: 5, price: 60, minLevel: 5, maxStack: 4 },
+    { name: "economy yield", upgradeId: 6, price: 40, minLevel: 5, maxStack: 4 },
 ];
 
 let targetSize = 100;
 let targetAmount = 1;
 
 let targetLink = false;
-let pointsBonus = 0;
+
+let pointsClearBonus = 0;
+let pointsYield = 1;
 
 let upgradesInRound = [];
 
 function activateUpgrade(num) {
-    // ADDITIONAL TARGETS
+    // EXTRA TARGET
     if (num === 1) {
-        console.log("ADDITIONAL TARGETS");
+        console.log("EXTRA TARGET");
         targetAmount++;
     }
     // BIGGER TARGETS
@@ -36,6 +38,7 @@ function activateUpgrade(num) {
         goldTarget.style.width = "0px";
         goldTarget.style.height = "0px";
         goldTarget.style.opacity = "1";
+        goldTarget.style.visibility = "hidden";
 
         gameFrame.append(goldTarget);
 
@@ -100,6 +103,11 @@ function activateUpgrade(num) {
         targetLink = true;
     }
     if (num === 5) {
-        pointsBonus += 10;
+        console.log("CLEAR BONUS");
+        pointsClearBonus += 30;
+    }
+    if (num === 6) {
+        console.log("ECONOMY YIELD");
+        pointsYield += 0.05;
     }
 }

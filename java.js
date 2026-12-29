@@ -15,7 +15,7 @@ const comboText = document.getElementById("comboText");
 const debugMode = false;
 
 let level = 1;
-let lives = 5;
+let lives = 10;
 let targetsHit = 0;
 let baseRequirement = 5;
 
@@ -245,7 +245,7 @@ function checkAccuracy(target) {
 
     console.log("COMBO POINTS MULTIPLIER: " + comboPointsMultiplier);
 
-    const maxPoints = 5;
+    const maxPoints = 4 * pointsYield;
     const pointsEarned = Math.max(0, (1 - distance / radius) * maxPoints) * comboPointsMultiplier;
 
     const multiplierStr = comboPointsMultiplier > 1 ? `(x${comboPointsMultiplier.toFixed(2)} multiplier)` : "";
@@ -258,7 +258,10 @@ function checkAccuracy(target) {
 // update points
 function updPoints(amount) {
     points += amount;
-    pointsText.textContent = "POINTS: " + points.toFixed(2);
+
+    const yieldStr = pointsYield !== 1 ? ` (x${pointsYield})` : "";
+    pointsText.textContent = "POINTS: " + points.toFixed(2) + yieldStr;
+    `POINTS: ${points.toFixed(2)} ${yieldStr}`;
 }
 
 function endGame() {
@@ -316,7 +319,7 @@ function updScore() {
 
         clearTargets();
 
-        updPoints(pointsBonus);
+        updPoints(pointsClearBonus);
 
         document.getElementById("clearText").style.visibility = "visible";
         setTimeout(intermission, 1000);
