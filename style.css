@@ -334,10 +334,13 @@ button {
 
 /* TRACKER */
 
-#tracker {
+#tracker,
+#trackerPrev {
     position: absolute;
-    background-color: rgb(35, 189, 228);
     transform: translate(-50%, -50%);
+}
+#tracker {
+    background-color: rgb(35, 189, 228);
 }
 
 /* DASHER */

@@ -40,6 +40,11 @@ function activateUpgrade(num) {
         goldTarget.style.opacity = "1";
         goldTarget.style.visibility = "hidden";
 
+        const rect = target.getBoundingClientRect();
+        const radius = rect.width / 2;
+        const centerX = rect.left + radius;
+        const centerY = rect.top + radius;
+
         gameFrame.append(goldTarget);
 
         const randomDelay = () => 3000 + Math.random() * 6000;
@@ -51,7 +56,7 @@ function activateUpgrade(num) {
                 console.log("GOLD HIT");
 
                 updPoints(20);
-                mouseNotify("+20 points!", "rgb(255, 214, 31)", 1);
+                mouseNotify("+20 points!", "rgb(255, 214, 31)", 1, centerX, centerY);
 
                 element.style.visibility = "hidden";
             }

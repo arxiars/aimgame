@@ -172,7 +172,7 @@ function checkCombo() {
     }
 }
 
-function mouseNotify(posX, posY, str, color, duration) {
+function mouseNotify(str, color, duration, posX, posY) {
     // accuracy text
     const notificationText = document.createElement("h2");
     notificationText.textContent = str;
@@ -264,7 +264,7 @@ function checkAccuracy(target, useCurrentAcc) {
     const x = useCurrentAcc ? centerX : mousePos.x;
     const y = useCurrentAcc ? centerY : mousePos.y;
 
-    mouseNotify(x, y, fullStr, rankColor, 1);
+    mouseNotify(fullStr, rankColor, 1, x, y);
 }
 
 // update points

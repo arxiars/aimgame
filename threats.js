@@ -279,25 +279,39 @@ function activateThreats() {
         if (num === 5) {
             console.log("TRACKER");
 
+            const prev = document.createElement("div");
+            prev.id = "trackerPrev";
+            prev.style.width = "60px";
+            prev.style.height = "60px";
+            prev.style.border = "4px dotted rgb(35, 189, 228)";
+
             const tracker = document.createElement("div");
             tracker.className = "hitbox";
             tracker.id = "tracker";
             tracker.style.width = "60px";
             tracker.style.height = "60px";
 
-            let lastTime = performance.now();
-            const speed = 3.5;
-
             const rect = gameFrame.getBoundingClientRect();
             const pos = {
-                x: Math.random() * rect.width,
-                y: Math.random() * rect.height,
+                x: rect.left + Math.random() * rect.width,
+                y: rect.top + Math.random() * rect.height,
             };
-            tracker.style.left = `${pos.x}%`;
-            tracker.style.top = `${pos.y}%`;
+            prev.style.left = `${pos.x - rect.left}px`;
+            prev.style.top = `${pos.y - rect.top}px`;
+
+            prev.style.visibility = "visible";
+
+            gameFrame.append(prev);
+
+            let lastTime = performance.now();
+            const speed = 4;
 
             function spawnTracker() {
+                tracker.style.left = `${pos.x - rect.left}px`;
+                tracker.style.top = `${pos.y - rect.top}px`;
                 gameFrame.append(tracker);
+
+                prev.remove();
                 move();
             }
 
@@ -371,7 +385,7 @@ function activateThreats() {
                     if (dasher.isConnected) {
                         setTimeout(dash, 2000);
                     }
-                }, 1000);
+                }, 2000);
             }
             setTimeout(dash, randomDelay());
         }
