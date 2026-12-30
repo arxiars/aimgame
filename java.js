@@ -243,13 +243,14 @@ function checkAccuracy(target, useCurrentAcc) {
         rankColor = "rgb(40, 209, 209)";
     }
 
-    if (preCombo >= 5) {
+    if (preCombo >= 5 && comboPointsMultiplier < 2) {
         if (hitRank == 2) {
             comboPointsMultiplier += 0.05;
         } else if (hitRank == 1) {
             comboPointsMultiplier += 0.1;
         }
     }
+    if (comboPointsMultiplier > 2) comboPointsMultiplier = 2;
 
     console.log("COMBO POINTS MULTIPLIER: " + comboPointsMultiplier);
 

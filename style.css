@@ -303,7 +303,7 @@ button {
 
 #laserBeamWarning {
     background-color: rgba(255, 38, 0, 0.37);
-    height: 60px;
+    height: 50px;
 }
 #laserBeam {
     background-color: rgb(253, 52, 25);
@@ -349,6 +349,28 @@ button {
     position: absolute;
     background-color: blueviolet;
     transform: translate(-50%, -50%);
+}
+
+/* MISSILE */
+
+#missileWarning,
+#missile,
+#missileRange {
+    position: absolute;
+    transform: translate(-50%, -50%);
+}
+#missileWarning {
+    border: 4px dotted rgb(199, 47, 47);
+    border-radius: 9999px;
+    top: 50%;
+    left: 50%;
+}
+#missile {
+    background-color: rgb(233, 127, 41);
+}
+#missileRange {
+    background-color: rgba(199, 47, 47, 0.37);
+    border-radius: 9999px;
 }
 
 #bg {

@@ -40,7 +40,7 @@ function activateUpgrade(num) {
         goldTarget.style.opacity = "1";
         goldTarget.style.visibility = "hidden";
 
-        const rect = target.getBoundingClientRect();
+        const rect = goldTarget.getBoundingClientRect();
         const radius = rect.width / 2;
         const centerX = rect.left + radius;
         const centerY = rect.top + radius;
